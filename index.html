@@ -721,8 +721,8 @@
                 <option value="custom">Chỉ tìm trong File tự chọn</option>
             </select>
             <select id="searchMatchMode" onchange="runLiveSearch()">
-                <option value="smart">Khớp gần giống & chứa từ khóa</option>
-                <option value="exact_sub">Chỉ khớp chính xác chuỗi con</option>
+                <option value="exact_sub" selected>Khớp chính xác chuỗi ký tự (Mặc định)</option>
+                <option value="smart">Khớp gần giống (ký tự rời rạc)</option>
             </select>
         </div>
 
@@ -865,8 +865,8 @@
                     <button class="search-clear-x" id="btnClearMgrSearch" onclick="mgrClearSearch()">✕</button>
                 </div>
                 <select id="mgrSearchMode" onchange="mgrRenderList()">
-                    <option value="smart">Khớp gần giống & chứa từ khóa</option>
-                    <option value="exact_sub">Chỉ khớp chính xác chuỗi con</option>
+                    <option value="exact_sub" selected>Khớp chính xác chuỗi ký tự (Mặc định)</option>
+                    <option value="smart">Khớp gần giống (ký tự rời rạc)</option>
                 </select>
                 <select id="mgrFormatMode" onchange="mgrUpdateOutputs()">
                     <option value="full_data">Xuất: Dòng gốc (TK:MK:CK)</option>
@@ -1300,6 +1300,19 @@
             }
         });
 
+        matches.sort((a, b) => {
+            const aUser = a.user.toLowerCase();
+            const bUser = b.user.toLowerCase();
+            const score = (m, u) => {
+                if (u.startsWith(qLower)) return 0;
+                if (u.includes(qLower)) return 1;
+                if (m.userPass.toLowerCase().includes(qLower)) return 2;
+                if (m.matchWhere === 'Cookie') return 3;
+                return 4;
+            };
+            return score(a, aUser) - score(b, bUser);
+        });
+
         lastSearchMatches = matches;
 
         if (matches.length === 0) {
@@ -1611,7 +1624,7 @@
         const matchMode = document.getElementById('mgrSearchMode').value;
         const qLower = rawQuery.toLowerCase();
 
-        return mgrItems.filter(item => {
+        const filtered = mgrItems.filter(item => {
             if (item.deleted !== isDeletedTab) return false;
             if (!rawQuery) return true;
             const fullLower = item.fullData.toLowerCase();
@@ -1622,6 +1635,21 @@
             }
             return false;
         });
+
+        if (rawQuery) {
+            filtered.sort((a, b) => {
+                const score = (it) => {
+                    const u = it.user.toLowerCase();
+                    if (u.startsWith(qLower)) return 0;
+                    if (u.includes(qLower)) return 1;
+                    if (extractUserPass(it.fullData).toLowerCase().includes(qLower)) return 2;
+                    return 3;
+                };
+                return score(a) - score(b);
+            });
+        }
+
+        return filtered;
     }
 
     function mgrRenderList() {
