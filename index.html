@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>So Sánh, Tìm Kiếm & Chia Phần Copy Acc</title>
+    <title>So Sánh, Tìm Kiếm, Chia Phần & Quản Lý Xóa/Thêm Acc</title>
     <style>
         :root {
             --bg: #0b1120;
@@ -197,6 +197,7 @@
         .c-unique-all { color: #34d399; }
         .c-unique-a { color: var(--accent); }
         .c-unique-b { color: #a78bfa; }
+        .c-danger { color: var(--danger); }
 
         .output-grid {
             display: grid;
@@ -241,6 +242,10 @@
         .btn-download:hover { background: var(--btn-download-hover); }
         .btn-secondary { background: #334155; }
         .btn-secondary:hover { background: #475569; }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-accent { background: var(--accent); color: #0f172a; }
+        .btn-accent:hover { background: var(--accent-hover); color: #fff; }
         .output-box textarea { height: 210px; color: #38df8b; }
 
         /* === SEARCH SECTION === */
@@ -329,6 +334,8 @@
         .badge-a { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
         .badge-b { background: rgba(167, 139, 250, 0.2); color: #a78bfa; }
         .badge-match { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .badge-del { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .badge-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
         .search-cookie-preview {
             color: var(--text-muted);
             font-size: 11px;
@@ -455,6 +462,74 @@
         }
         .chunk-card-btns .btn-action { flex: 1; text-align: center; }
 
+        /* === MANAGER SECTION (DÁN, TÌM, XÓA, THÊM ACC) === */
+        .mgr-panel {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .mgr-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .mgr-tab-btn {
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .mgr-tab-btn.active-ok {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border-color: #10b981;
+        }
+        .mgr-tab-btn.active-del {
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border-color: #ef4444;
+        }
+        .mgr-bulk-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: #131c2e;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 12.5px;
+        }
+        .mgr-item {
+            background: #162033;
+            border: 1px solid #293548;
+            border-radius: 6px;
+            padding: 9px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .mgr-item.selected {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+        .mgr-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
         #toast {
             visibility: hidden;
             min-width: 220px;
@@ -485,8 +560,8 @@
 
 <div class="container">
     <div class="header">
-        <h1>Tool So Sánh, Tìm Kiếm & Chia Phần Copy Acc</h1>
-        <p>Lọc trùng 2 file • Tìm nhanh theo Tên / Mật khẩu / Cookie • Chia lô Copy theo số lượng</p>
+        <h1>Tool So Sánh, Tìm Kiếm, Chia Phần & Quản Lý Acc</h1>
+        <p>Lọc trùng 2 file • Tìm nhanh • Chia lô Copy • Chỉnh sửa Xóa / Thêm Acc</p>
     </div>
 
     <!-- 1. NHẬP 2 NGUỒN -->
@@ -706,7 +781,6 @@
             </div>
         </div>
 
-        <!-- Khu vực nạp file riêng cho tính năng chia phần -->
         <div class="chunk-custom-upload" id="chunkCustomUploadBox">
             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                 <label class="btn-select" style="background: var(--accent); color: #0f172a; font-weight: 700;">
@@ -718,7 +792,6 @@
             <button class="btn-clear" id="btnClearChunkFile" style="display: none;" onclick="clearChunkCustomFile()">🗑 Xóa file này</button>
         </div>
 
-        <!-- Thanh Copy nhanh phần tiếp theo -->
         <div class="chunk-next-bar" id="chunkNextBar" style="display: none;">
             <div style="font-size: 13px;">
                 Tiến độ: <b id="chunkProgressText" style="color: #34d399;">0 / 0 phần đã copy</b>
@@ -729,16 +802,116 @@
             </div>
         </div>
 
-        <!-- Danh sách các phần -->
         <div class="chunks-grid" id="chunksGrid"></div>
 
-        <!-- Xem trước nội dung phần đang chọn -->
         <div id="chunkPreviewWrap" style="display: none;">
             <div class="box-header" style="margin-bottom: 6px;">
                 <span class="box-title" id="chunkPreviewTitle" style="color: var(--accent);">👁 Xem trước phần</span>
                 <button class="btn-action btn-secondary" onclick="document.getElementById('chunkPreviewWrap').style.display='none'">Đóng</button>
             </div>
             <textarea id="chunkPreviewText" readonly style="height: 150px; color: #38df8b;"></textarea>
+        </div>
+    </div>
+
+    <!-- 4. MỤC RIÊNG: DÁN ACC, TÌM KIẾM, CHỌN XÓA / THÊM ACC & XUẤT -->
+    <div class="card" style="border-color: rgba(56, 189, 248, 0.5);">
+        <h2>
+            <span>🛠️ QUẢN LÝ & CHỈNH SỬA DANH SÁCH ACC (Tìm • Xóa • Thêm • Xuất)</span>
+            <div class="header-actions">
+                <span id="mgrHeaderStats" style="font-size: 12px; color: var(--accent);">Còn: 0 | Đã xóa: 0</span>
+                <button class="btn-clear" onclick="mgrResetAll()">🗑 Xóa sạch mục này</button>
+            </div>
+        </h2>
+
+        <!-- Bước 4.1: Dán hoặc nạp file acc ban đầu + Thêm acc mới -->
+        <div class="grid-inputs">
+            <div class="mgr-panel">
+                <div class="box-header">
+                    <span class="box-title" style="color: var(--accent);">1. DÁN HOẶC NẠP DANH SÁCH ACC GỐC</span>
+                    <label class="btn-select" style="padding: 4px 10px;">
+                        📂 Chọn File (.txt)
+                        <input type="file" id="mgrFileInput" accept=".txt,.csv,.log">
+                    </label>
+                </div>
+                <textarea id="mgrRawInput" style="height: 120px;" placeholder="Dán danh sách acc cần chỉnh sửa vào đây...&#10;acc1:mk1:_|WARNING:...&#10;acc2:mk2"></textarea>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-action btn-accent" style="flex: 1; padding: 9px;" onclick="mgrLoadFromInput()">📥 NẠP VÀO DANH SÁCH</button>
+                    <button class="btn-action btn-secondary" style="padding: 9px;" onclick="document.getElementById('mgrRawInput').value=''">Xóa ô dán</button>
+                </div>
+            </div>
+
+            <div class="mgr-panel">
+                <div class="box-header">
+                    <span class="box-title" style="color: #34d399;">2. THÊM ACC MỚI VÀO DANH SÁCH</span>
+                </div>
+                <textarea id="mgrAddInput" style="height: 120px;" placeholder="Dán 1 hoặc nhiều acc muốn thêm mới vào đây...&#10;acc_moi_1:mk1&#10;acc_moi_2:mk2:cookie..."></textarea>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn-action btn-copy" style="flex: 1; padding: 9px;" onclick="mgrAddNewAccounts()">➕ THÊM ACC MỚI</button>
+                    <button class="btn-action btn-secondary" style="padding: 9px;" onclick="document.getElementById('mgrAddInput').value=''">Xóa ô thêm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bước 4.2: Tìm kiếm, chọn xóa / khôi phục -->
+        <div class="mgr-panel">
+            <div class="mgr-tabs">
+                <button class="mgr-tab-btn active-ok" id="mgrTabActive" onclick="mgrSwitchTab('active')">✅ Chưa bị xóa (<span id="mgrTabActiveCount">0</span>)</button>
+                <button class="mgr-tab-btn" id="mgrTabDeleted" onclick="mgrSwitchTab('deleted')">🗑 Đã bị xóa (<span id="mgrTabDeletedCount">0</span>)</button>
+            </div>
+
+            <div class="search-controls">
+                <div class="search-input-wrap">
+                    <input type="text" id="mgrSearchInput" oninput="mgrRenderList()" placeholder="Tìm acc để xóa / khôi phục (theo tên, mật khẩu, cookie, ký tự gần giống)...">
+                    <button class="search-clear-x" id="btnClearMgrSearch" onclick="mgrClearSearch()">✕</button>
+                </div>
+                <select id="mgrSearchMode" onchange="mgrRenderList()">
+                    <option value="smart">Khớp gần giống & chứa từ khóa</option>
+                    <option value="exact_sub">Chỉ khớp chính xác chuỗi con</option>
+                </select>
+                <select id="mgrFormatMode" onchange="mgrUpdateOutputs()">
+                    <option value="full_data">Xuất: Dòng gốc (TK:MK:CK)</option>
+                    <option value="user_pass">Xuất: Chỉ TK:MK (Bỏ Cookie)</option>
+                    <option value="quoted">Xuất: "username",</option>
+                    <option value="raw_user">Xuất: Username trần</option>
+                </select>
+            </div>
+
+            <div class="mgr-bulk-bar" id="mgrBulkBar" style="display: none;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" class="mgr-checkbox" id="mgrSelectAllChk" onchange="mgrToggleSelectAllVisible(this.checked)">
+                    <span id="mgrVisibleInfo">Hiển thị 0 acc (Đã chọn: 0)</span>
+                </label>
+                <div class="box-actions" id="mgrBulkActions"></div>
+            </div>
+
+            <div class="search-results" id="mgrListBox" style="max-height: 300px;">
+                <div style="font-size: 12.5px; color: var(--text-muted); padding: 6px;">Chưa có acc nào. Hãy dán acc ở ô trên rồi bấm "📥 NẠP VÀO DANH SÁCH".</div>
+            </div>
+        </div>
+
+        <!-- Bước 4.3: 2 khung xuất kết quả (Chưa bị xóa & Đã bị xóa) -->
+        <div class="output-grid">
+            <div class="output-box">
+                <div class="box-header">
+                    <span class="box-title c-unique-all">✅ ACC CHƯA BỊ XÓA (<span id="mgrOutActiveCount">0</span>)</span>
+                    <div class="box-actions">
+                        <button class="btn-action btn-copy" onclick="copyBox('mgrOutActive')">📋 COPY</button>
+                        <button class="btn-action btn-download" onclick="downloadBox('mgrOutActive', '_CHUA_XOA')">💾 TẠO FILE TXT</button>
+                    </div>
+                </div>
+                <textarea id="mgrOutActive" readonly placeholder="Danh sách acc còn lại sau khi chỉnh sửa..."></textarea>
+            </div>
+
+            <div class="output-box">
+                <div class="box-header">
+                    <span class="box-title c-danger">🗑 ACC ĐÃ BỊ XÓA (<span id="mgrOutDeletedCount">0</span>)</span>
+                    <div class="box-actions">
+                        <button class="btn-action btn-copy" onclick="copyBox('mgrOutDeleted')">📋 COPY</button>
+                        <button class="btn-action btn-download" onclick="downloadBox('mgrOutDeleted', '_DA_XOA')">💾 TẠO FILE TXT</button>
+                    </div>
+                </div>
+                <textarea id="mgrOutDeleted" readonly style="color: #fca5a5;" placeholder="Danh sách acc bạn đã chọn xóa..."></textarea>
+            </div>
         </div>
     </div>
 </div>
@@ -762,6 +935,12 @@
     let lastSearchMatches = [];
     let searchTimer = null;
 
+    // Lưu dữ liệu cho Mục 4: Quản lý Xóa / Thêm Acc
+    let mgrItems = []; // { id, user, fullData, deleted }
+    let mgrNextId = 1;
+    let mgrCurrentTab = 'active'; // 'active' | 'deleted'
+    let mgrSelectedIds = new Set();
+
     setupUpload('dropA', 'fileInputA', 'textA', 'labelA');
     setupUpload('dropB', 'fileInputB', 'textB', 'labelB');
 
@@ -780,6 +959,21 @@
                 buildChunks();
                 if (document.getElementById('searchInput').value.trim()) runLiveSearch();
                 showToast(`Đã nạp file: ${file.name}`);
+            };
+            reader.readAsText(file);
+        }
+        e.target.value = '';
+    });
+
+    // Upload file cho Mục 4 (Quản lý Xóa/Thêm)
+    document.getElementById('mgrFileInput').addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('mgrRawInput').value = ev.target.result;
+                mgrLoadFromInput();
+                showToast(`Đã nạp file ${file.name} vào mục Quản lý!`);
             };
             reader.readAsText(file);
         }
@@ -989,7 +1183,6 @@
         resultCard.style.display = 'block';
         resultCard.scrollIntoView({ behavior: 'smooth' });
 
-        // Cập nhật luôn khu vực chia phần nếu đang chọn nguồn từ kết quả so sánh
         buildChunks();
     }
 
@@ -1012,14 +1205,11 @@
         lastSearchMatches = [];
     }
 
-    // Kiểm tra khớp gần giống (subsequence / gõ thiếu ký tự vẫn ra)
     function isFuzzyMatch(targetLower, queryLower) {
         if (targetLower.includes(queryLower)) return true;
-        // Hỗ trợ gõ nhiều từ cách nhau bởi dấu cách
         const tokens = queryLower.split(/\s+/).filter(Boolean);
         if (tokens.length > 1 && tokens.every(t => targetLower.includes(t))) return true;
 
-        // Khớp thứ tự ký tự (chỉ áp dụng cho username/pass khi từ khóa <= 30 ký tự)
         if (queryLower.length >= 2 && queryLower.length <= 30) {
             let qi = 0;
             for (let i = 0; i < targetLower.length && qi < queryLower.length; i++) {
@@ -1067,7 +1257,6 @@
         const matchMode = document.getElementById('searchMatchMode').value;
         const qLower = rawQuery.toLowerCase();
 
-        // Gom nguồn tìm kiếm
         const pool = [];
         if (scope === 'all' || scope === 'A') {
             parseListAllLines(document.getElementById('textA').value).forEach(it => pool.push({ ...it, source: 'Nguồn A', badge: 'badge-a' }));
@@ -1124,7 +1313,6 @@
         actionsBox.style.display = 'flex';
         resultsBox.style.display = 'flex';
 
-        // Giới hạn hiển thị DOM 150 dòng đầu để điện thoại không bị lag (Copy vẫn copy đủ 100%)
         const maxRender = 150;
         const slice = matches.slice(0, maxRender);
         let html = '';
@@ -1276,7 +1464,6 @@
         const done = copiedChunkIndices.size;
         document.getElementById('chunkProgressText').textContent = `${done} / ${total} phần đã copy`;
 
-        // Tìm phần tiếp theo chưa copy
         let nextIdx = -1;
         for (let i = 0; i < total; i++) {
             if (!copiedChunkIndices.has(i)) {
@@ -1339,6 +1526,238 @@
         copiedChunkIndices.clear();
         renderChunksUI();
         showToast('Đã đặt lại trạng thái copy các phần!');
+    }
+
+    // ================= MỤC 4: QUẢN LÝ DÁN, TÌM, XÓA & THÊM ACC =================
+    function mgrLoadFromInput() {
+        const raw = document.getElementById('mgrRawInput').value;
+        const lines = parseListAllLines(raw);
+        if (lines.length === 0) {
+            alert('Vui lòng dán danh sách acc hoặc chọn file trước khi nạp!');
+            return;
+        }
+        mgrItems = lines.map(it => ({
+            id: mgrNextId++,
+            user: it.user,
+            fullData: it.fullData,
+            deleted: false
+        }));
+        mgrSelectedIds.clear();
+        mgrCurrentTab = 'active';
+        mgrUpdateTabButtons();
+        mgrRenderList();
+        mgrUpdateOutputs();
+        showToast(`Đã nạp ${mgrItems.length} acc vào danh sách quản lý!`);
+    }
+
+    function mgrAddNewAccounts() {
+        const raw = document.getElementById('mgrAddInput').value;
+        const lines = parseListAllLines(raw);
+        if (lines.length === 0) {
+            alert('Vui lòng nhập ít nhất 1 acc muốn thêm!');
+            return;
+        }
+        lines.forEach(it => {
+            mgrItems.push({
+                id: mgrNextId++,
+                user: it.user,
+                fullData: it.fullData,
+                deleted: false
+            });
+        });
+        document.getElementById('mgrAddInput').value = '';
+        mgrRenderList();
+        mgrUpdateOutputs();
+        showToast(`Đã thêm ${lines.length} acc mới!`);
+    }
+
+    function mgrResetAll() {
+        mgrItems = [];
+        mgrSelectedIds.clear();
+        document.getElementById('mgrRawInput').value = '';
+        document.getElementById('mgrAddInput').value = '';
+        document.getElementById('mgrSearchInput').value = '';
+        document.getElementById('btnClearMgrSearch').style.display = 'none';
+        mgrCurrentTab = 'active';
+        mgrUpdateTabButtons();
+        mgrRenderList();
+        mgrUpdateOutputs();
+        showToast('Đã xóa sạch mục quản lý acc!');
+    }
+
+    function mgrSwitchTab(tab) {
+        mgrCurrentTab = tab;
+        mgrSelectedIds.clear();
+        mgrUpdateTabButtons();
+        mgrRenderList();
+    }
+
+    function mgrUpdateTabButtons() {
+        const btnAct = document.getElementById('mgrTabActive');
+        const btnDel = document.getElementById('mgrTabDeleted');
+        btnAct.className = 'mgr-tab-btn' + (mgrCurrentTab === 'active' ? ' active-ok' : '');
+        btnDel.className = 'mgr-tab-btn' + (mgrCurrentTab === 'deleted' ? ' active-del' : '');
+    }
+
+    function mgrClearSearch() {
+        document.getElementById('mgrSearchInput').value = '';
+        document.getElementById('btnClearMgrSearch').style.display = 'none';
+        mgrRenderList();
+    }
+
+    function mgrGetVisibleItems() {
+        const isDeletedTab = (mgrCurrentTab === 'deleted');
+        const rawQuery = document.getElementById('mgrSearchInput').value.trim();
+        const matchMode = document.getElementById('mgrSearchMode').value;
+        const qLower = rawQuery.toLowerCase();
+
+        return mgrItems.filter(item => {
+            if (item.deleted !== isDeletedTab) return false;
+            if (!rawQuery) return true;
+            const fullLower = item.fullData.toLowerCase();
+            if (fullLower.includes(qLower)) return true;
+            if (matchMode === 'smart') {
+                const upLower = extractUserPass(item.fullData).toLowerCase();
+                if (isFuzzyMatch(upLower, qLower)) return true;
+            }
+            return false;
+        });
+    }
+
+    function mgrRenderList() {
+        const rawQuery = document.getElementById('mgrSearchInput').value.trim();
+        document.getElementById('btnClearMgrSearch').style.display = rawQuery ? 'block' : 'none';
+
+        const listBox = document.getElementById('mgrListBox');
+        const bulkBar = document.getElementById('mgrBulkBar');
+        const bulkActions = document.getElementById('mgrBulkActions');
+        const visible = mgrGetVisibleItems();
+
+        const activeCount = mgrItems.filter(i => !i.deleted).length;
+        const deletedCount = mgrItems.filter(i => i.deleted).length;
+        document.getElementById('mgrTabActiveCount').textContent = activeCount;
+        document.getElementById('mgrTabDeletedCount').textContent = deletedCount;
+        document.getElementById('mgrHeaderStats').textContent = `Còn: ${activeCount} | Đã xóa: ${deletedCount}`;
+
+        if (mgrItems.length === 0) {
+            bulkBar.style.display = 'none';
+            listBox.innerHTML = '<div style="font-size: 12.5px; color: var(--text-muted); padding: 6px;">Chưa có acc nào. Hãy dán acc ở ô trên rồi bấm "📥 NẠP VÀO DANH SÁCH".</div>';
+            return;
+        }
+
+        if (visible.length === 0) {
+            bulkBar.style.display = 'none';
+            const msg = rawQuery
+                ? `Không tìm thấy acc nào khớp với "${escapeHtml(rawQuery)}" trong mục này.`
+                : (mgrCurrentTab === 'active' ? 'Tất cả acc đã bị xóa.' : 'Chưa có acc nào bị xóa.');
+            listBox.innerHTML = `<div style="font-size: 12.5px; color: var(--text-muted); padding: 6px;">${msg}</div>`;
+            return;
+        }
+
+        bulkBar.style.display = 'flex';
+        const visibleIds = new Set(visible.map(i => i.id));
+        const selectedVisibleCount = visible.filter(i => mgrSelectedIds.has(i.id)).length;
+        document.getElementById('mgrSelectAllChk').checked = (selectedVisibleCount === visible.length && visible.length > 0);
+        document.getElementById('mgrVisibleInfo').textContent = `Hiển thị ${visible.length} acc (Đã chọn: ${selectedVisibleCount})`;
+
+        if (mgrCurrentTab === 'active') {
+            bulkActions.innerHTML = `
+                <button class="btn-action btn-danger" onclick="mgrBulkDeleteOrRestore(true)">🗑 XÓA ĐÃ CHỌN (${selectedVisibleCount})</button>
+            `;
+        } else {
+            bulkActions.innerHTML = `
+                <button class="btn-action btn-copy" onclick="mgrBulkDeleteOrRestore(false)">↩ KHÔI PHỤC ĐÃ CHỌN (${selectedVisibleCount})</button>
+            `;
+        }
+
+        const maxRender = 150;
+        const slice = visible.slice(0, maxRender);
+        let html = '';
+
+        slice.forEach(item => {
+            const isSelected = mgrSelectedIds.has(item.id);
+            const userPass = extractUserPass(item.fullData);
+            const hasCookie = item.fullData.length > userPass.length + 2;
+            const cookiePart = hasCookie ? item.fullData.substring(userPass.length) : '';
+            const actionBtn = item.deleted
+                ? `<button class="btn-action btn-copy" onclick="mgrToggleSingleDelete(${item.id}, false)">↩ Khôi phục</button>`
+                : `<button class="btn-action btn-danger" onclick="mgrToggleSingleDelete(${item.id}, true)">🗑 Xóa</button>`;
+
+            html += `
+                <div class="mgr-item ${isSelected ? 'selected' : ''}">
+                    <input type="checkbox" class="mgr-checkbox" ${isSelected ? 'checked' : ''} onchange="mgrToggleItemSelect(${item.id}, this.checked)">
+                    <div class="search-item-info">
+                        <div class="search-item-top">
+                            <span class="badge ${item.deleted ? 'badge-del' : 'badge-ok'}">${item.deleted ? 'Đã xóa' : 'Còn lại'}</span>
+                            <span style="color:${item.deleted ? '#fca5a5' : '#38df8b'}; font-weight:600;">${highlightText(userPass, rawQuery)}</span>
+                        </div>
+                        ${cookiePart ? `<div class="search-cookie-preview">${highlightText(cookiePart.substring(0, 120), rawQuery)}...</div>` : ''}
+                    </div>
+                    ${actionBtn}
+                </div>
+            `;
+        });
+
+        if (visible.length > maxRender) {
+            html += `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px;">
+                Đang hiển thị ${maxRender}/${visible.length} acc. Hãy gõ thêm ký tự tìm kiếm để thu hẹp, hoặc dùng "Chọn tất cả" để thao tác toàn bộ ${visible.length} acc đang khớp.
+            </div>`;
+        }
+
+        listBox.innerHTML = html;
+    }
+
+    function mgrToggleItemSelect(id, checked) {
+        if (checked) mgrSelectedIds.add(id);
+        else mgrSelectedIds.delete(id);
+        mgrRenderList();
+    }
+
+    function mgrToggleSelectAllVisible(checked) {
+        const visible = mgrGetVisibleItems();
+        visible.forEach(it => {
+            if (checked) mgrSelectedIds.add(it.id);
+            else mgrSelectedIds.delete(it.id);
+        });
+        mgrRenderList();
+    }
+
+    function mgrToggleSingleDelete(id, markDeleted) {
+        const item = mgrItems.find(i => i.id === id);
+        if (!item) return;
+        item.deleted = markDeleted;
+        mgrSelectedIds.delete(id);
+        mgrRenderList();
+        mgrUpdateOutputs();
+        showToast(markDeleted ? `Đã xóa acc: ${item.user}` : `Đã khôi phục acc: ${item.user}`);
+    }
+
+    function mgrBulkDeleteOrRestore(markDeleted) {
+        const visible = mgrGetVisibleItems();
+        const targets = visible.filter(i => mgrSelectedIds.has(i.id));
+        if (targets.length === 0) {
+            alert('Bạn chưa tick chọn acc nào!');
+            return;
+        }
+        targets.forEach(it => {
+            it.deleted = markDeleted;
+            mgrSelectedIds.delete(it.id);
+        });
+        mgrRenderList();
+        mgrUpdateOutputs();
+        showToast(markDeleted ? `Đã xóa ${targets.length} acc!` : `Đã khôi phục ${targets.length} acc!`);
+    }
+
+    function mgrUpdateOutputs() {
+        const formatMode = document.getElementById('mgrFormatMode').value;
+        const activeList = mgrItems.filter(i => !i.deleted);
+        const deletedList = mgrItems.filter(i => i.deleted);
+
+        document.getElementById('mgrOutActiveCount').textContent = activeList.length;
+        document.getElementById('mgrOutDeletedCount').textContent = deletedList.length;
+
+        document.getElementById('mgrOutActive').value = activeList.map(i => formatItem(i, formatMode)).join('\n');
+        document.getElementById('mgrOutDeleted').value = deletedList.map(i => formatItem(i, formatMode)).join('\n');
     }
 
     // ================= TIỆN ÍCH COPY & TẢI FILE (HỖ TRỢ TỐT TRÊN ĐIỆN THOẠI) =================
@@ -1420,6 +1839,7 @@
 
     // Khởi tạo trạng thái ban đầu
     buildChunks();
+    mgrUpdateOutputs();
 </script>
 </body>
 </html>
