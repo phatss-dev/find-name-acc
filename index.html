@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>So Sánh & Tách Trùng Acc 2 File</title>
+    <title>So Sánh, Tìm Kiếm & Chia Phần Copy Acc</title>
     <style>
         :root {
             --bg: #0b1120;
@@ -27,15 +27,15 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: var(--bg);
             color: var(--text);
-            padding: 24px;
+            padding: 16px;
             display: flex;
             justify-content: center;
         }
-        .container { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 20px; }
+        .container { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 18px; }
         .header { text-align: center; }
-        .header h1 { font-size: 24px; color: var(--accent); }
-        .header p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
-        
+        .header h1 { font-size: 22px; color: var(--accent); }
+        .header p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
         .grid-inputs {
             display: grid;
             grid-template-columns: 1fr;
@@ -49,24 +49,33 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 18px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-        .card h2 { font-size: 15px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-        
+        .card h2 {
+            font-size: 15px;
+            color: var(--text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
         .header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
         .btn-clear {
             background: transparent;
             color: var(--danger);
             border: 1px solid var(--danger);
-            padding: 3px 8px;
-            border-radius: 4px;
+            padding: 4px 9px;
+            border-radius: 5px;
             font-size: 12px;
             cursor: pointer;
             transition: 0.15s;
@@ -78,7 +87,7 @@
 
         textarea {
             width: 100%;
-            height: 180px;
+            height: 160px;
             background: var(--card-inner);
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -92,20 +101,20 @@
 
         .drop-zone {
             border: 2px dashed var(--border);
-            border-radius: 6px;
+            border-radius: 8px;
             padding: 12px;
             text-align: center;
             background: var(--card-inner);
             cursor: pointer;
             transition: 0.2s;
         }
-        .drop-zone.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.05); }
+        .drop-zone.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
         .drop-zone p { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
         .btn-select {
             background: #334155;
             color: var(--text);
-            padding: 5px 12px;
-            border-radius: 4px;
+            padding: 6px 14px;
+            border-radius: 5px;
             font-size: 12px;
             cursor: pointer;
             display: inline-block;
@@ -117,15 +126,15 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 16px;
+            padding: 14px 16px;
             display: flex;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 12px;
             align-items: center;
             justify-content: space-between;
         }
-        .setting-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-        select, input[type="text"] {
+        .setting-item { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+        select, input[type="text"], input[type="number"] {
             background: var(--card-inner);
             border: 1px solid var(--border);
             color: var(--text);
@@ -134,15 +143,18 @@
             font-size: 13px;
             outline: none;
         }
+        select:focus, input[type="text"]:focus, input[type="number"]:focus {
+            border-color: var(--accent);
+        }
 
         .action-buttons {
             display: grid;
             grid-template-columns: 1fr auto;
-            gap: 12px;
+            gap: 10px;
         }
         .btn-run {
-            padding: 14px;
-            font-size: 16px;
+            padding: 13px;
+            font-size: 15px;
             font-weight: 600;
             background: var(--accent);
             color: #0f172a;
@@ -151,11 +163,11 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .btn-run:hover { background: var(--accent-hover); }
+        .btn-run:hover { background: var(--accent-hover); color: #fff; }
 
         .btn-reset-all {
-            padding: 14px 20px;
-            font-size: 14px;
+            padding: 13px 16px;
+            font-size: 13px;
             font-weight: 600;
             background: transparent;
             color: var(--danger);
@@ -165,23 +177,20 @@
             transition: 0.2s;
             white-space: nowrap;
         }
-        .btn-reset-all:hover {
-            background: var(--danger);
-            color: #fff;
-        }
+        .btn-reset-all:hover { background: var(--danger); color: #fff; }
 
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-            margin-bottom: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
         }
         .stat-card {
             background: var(--card-inner);
             border: 1px solid var(--border);
-            padding: 12px;
+            padding: 10px;
             border-radius: 8px;
             text-align: center;
+            font-size: 12px;
         }
         .stat-card .num { font-size: 20px; font-weight: 700; margin-top: 4px; }
         .c-matched { color: var(--warning); }
@@ -192,7 +201,7 @@
         .output-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 16px;
+            gap: 14px;
         }
         @media (min-width: 768px) {
             .output-grid { grid-template-columns: 1fr 1fr; }
@@ -201,10 +210,10 @@
             background: var(--card-inner);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 14px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
         .box-header {
             display: flex;
@@ -214,14 +223,14 @@
             gap: 6px;
         }
         .box-title { font-size: 12px; font-weight: 700; }
-        .box-actions { display: flex; gap: 6px; }
+        .box-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
         .btn-action {
             color: white;
             border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
-            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
             transition: 0.15s;
@@ -230,11 +239,225 @@
         .btn-copy:hover { background: var(--btn-copy-hover); }
         .btn-download { background: var(--btn-download); }
         .btn-download:hover { background: var(--btn-download-hover); }
-        .output-box textarea { height: 230px; color: #38df8b; }
+        .btn-secondary { background: #334155; }
+        .btn-secondary:hover { background: #475569; }
+        .output-box textarea { height: 210px; color: #38df8b; }
+
+        /* === SEARCH SECTION === */
+        .search-controls {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        @media (min-width: 768px) {
+            .search-controls { grid-template-columns: 1fr auto auto; }
+        }
+        .search-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-input-wrap input {
+            width: 100%;
+            padding: 11px 36px 11px 12px;
+            font-size: 14px;
+            border-radius: 8px;
+        }
+        .search-clear-x {
+            position: absolute;
+            right: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            display: none;
+        }
+        .search-clear-x:hover { color: #fff; }
+        .search-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+        .search-results {
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .search-item {
+            background: #162033;
+            border: 1px solid #293548;
+            border-radius: 6px;
+            padding: 9px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .search-item-info {
+            min-width: 0;
+            flex: 1;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        .search-item-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 3px;
+        }
+        .badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: sans-serif;
+        }
+        .badge-a { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+        .badge-b { background: rgba(167, 139, 250, 0.2); color: #a78bfa; }
+        .badge-match { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .search-cookie-preview {
+            color: var(--text-muted);
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        mark {
+            background: rgba(245, 158, 11, 0.35);
+            color: #fde68a;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        /* === BATCH / CHUNK COPY SECTION === */
+        .chunk-controls {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+        }
+        @media (min-width: 768px) {
+            .chunk-controls { grid-template-columns: 1.3fr 1fr 1fr; }
+        }
+        .chunk-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .chunk-field label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .quick-sizes {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .btn-chip {
+            background: #334155;
+            color: var(--text);
+            border: none;
+            padding: 4px 9px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .btn-chip:hover { background: var(--accent); color: #0f172a; }
+
+        .chunk-custom-upload {
+            background: #131c2e;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .chunk-next-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .btn-copy-next {
+            background: var(--btn-copy);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-copy-next:hover { background: var(--btn-copy-hover); }
+
+        .chunks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+        .chunk-card {
+            background: var(--card-inner);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: 0.15s;
+        }
+        .chunk-card.copied {
+            border-color: var(--btn-copy);
+            background: rgba(16, 185, 129, 0.08);
+        }
+        .chunk-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chunk-card-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .chunk-card-btns {
+            display: flex;
+            gap: 6px;
+        }
+        .chunk-card-btns .btn-action { flex: 1; text-align: center; }
 
         #toast {
             visibility: hidden;
-            min-width: 200px;
+            min-width: 220px;
             background-color: var(--btn-copy);
             color: #fff;
             text-align: center;
@@ -243,18 +466,18 @@
             position: fixed;
             z-index: 1000;
             left: 50%;
-            bottom: 30px;
+            bottom: 24px;
             transform: translateX(-50%);
             font-size: 13px;
-            font-weight: 500;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
         }
-        #toast.show { visibility: visible; animation: fadeInOut 1.5s ease-in-out; }
+        #toast.show { visibility: visible; animation: fadeInOut 1.6s ease-in-out; }
         @keyframes fadeInOut {
-            0% { opacity: 0; bottom: 20px; }
-            15% { opacity: 1; bottom: 30px; }
-            85% { opacity: 1; bottom: 30px; }
-            100% { opacity: 0; bottom: 20px; }
+            0% { opacity: 0; bottom: 14px; }
+            15% { opacity: 1; bottom: 24px; }
+            85% { opacity: 1; bottom: 24px; }
+            100% { opacity: 0; bottom: 14px; }
         }
     </style>
 </head>
@@ -262,10 +485,11 @@
 
 <div class="container">
     <div class="header">
-        <h1>Tool So Sánh & Tách Trùng Acc 2 File</h1>
-        <p>So khớp giữa File 1 và File 2 để tách riêng tài khoản trùng & không trùng</p>
+        <h1>Tool So Sánh, Tìm Kiếm & Chia Phần Copy Acc</h1>
+        <p>Lọc trùng 2 file • Tìm nhanh theo Tên / Mật khẩu / Cookie • Chia lô Copy theo số lượng</p>
     </div>
 
+    <!-- 1. NHẬP 2 NGUỒN -->
     <div class="grid-inputs">
         <div class="card">
             <h2>
@@ -279,10 +503,10 @@
                 <p>Kéo thả File 1 (.txt) vào đây</p>
                 <label class="btn-select">
                     📂 Chọn File 1
-                    <input type="file" id="fileInputA">
+                    <input type="file" id="fileInputA" accept=".txt,.csv,.log">
                 </label>
             </div>
-            <textarea id="textA" placeholder="Dán danh sách acc File 1 tại đây...&#10;acc1:mk1:_|WARNING:...&#10;acc2:mk2"></textarea>
+            <textarea id="textA" oninput="onSourceChanged()" placeholder="Dán danh sách acc File 1 tại đây...&#10;acc1:mk1:_|WARNING:...&#10;acc2:mk2"></textarea>
         </div>
 
         <div class="card">
@@ -297,17 +521,18 @@
                 <p>Kéo thả File 2 (.txt) vào đây</p>
                 <label class="btn-select">
                     📂 Chọn File 2
-                    <input type="file" id="fileInputB">
+                    <input type="file" id="fileInputB" accept=".txt,.csv,.log">
                 </label>
             </div>
-            <textarea id="textB" placeholder="Dán danh sách acc File 2 tại đây...&#10;acc1:mk1:_|WARNING:...&#10;acc3:mk3"></textarea>
+            <textarea id="textB" oninput="onSourceChanged()" placeholder="Dán danh sách acc File 2 tại đây...&#10;acc1:mk1:_|WARNING:...&#10;acc3:mk3"></textarea>
         </div>
     </div>
 
+    <!-- CÀI ĐẶT CHUNG -->
     <div class="settings-bar">
         <div class="setting-item">
             <label>Định dạng xuất:</label>
-            <select id="formatMode">
+            <select id="formatMode" onchange="onFormatChanged()">
                 <option value="user_pass">🔑 Chỉ lấy TK:MK (acc1:mk1 - Bỏ Cookie)</option>
                 <option value="full_data">1. Toàn bộ dòng gốc (TK:MK:CK)</option>
                 <option value="quoted">2. Định dạng Python: "username",</option>
@@ -325,8 +550,9 @@
         <button class="btn-reset-all" onclick="resetAll()">🔄 LÀM MỚI TẤT CẢ</button>
     </div>
 
+    <!-- KẾT QUẢ SO SÁNH -->
     <div class="card" id="resultCard" style="display: none;">
-        <h2>KẾT QUẢ PHÂN TÍCH</h2>
+        <h2>KẾT QUẢ PHÂN TÍCH SO SÁNH</h2>
 
         <div class="stats-grid">
             <div class="stat-card">
@@ -342,7 +568,7 @@
                 <div class="num c-matched" id="statMatched">0</div>
             </div>
             <div class="stat-card">
-                <div>Tổng Acc Không Trùng (A + B)</div>
+                <div>Tổng Không Trùng (A + B)</div>
                 <div class="num c-unique-all" id="statUniqueAll">0</div>
             </div>
             <div class="stat-card">
@@ -401,13 +627,176 @@
             </div>
         </div>
     </div>
+
+    <!-- 2. CHỨC NĂNG TÌM KIẾM NHANH (TÊN ACC / MK / COOKIE) -->
+    <div class="card">
+        <h2>
+            <span>🔍 TÌM KIẾM ACC NHANH (Theo Tên, Ký tự gần giống, Mật khẩu hoặc Cookie)</span>
+        </h2>
+
+        <div class="search-controls">
+            <div class="search-input-wrap">
+                <input type="text" id="searchInput" oninput="scheduleSearch()" placeholder="Nhập tên acc, mật khẩu hoặc 1 đoạn cookie để tìm ngay...">
+                <button class="search-clear-x" id="btnClearSearch" onclick="clearSearch()">✕</button>
+            </div>
+            <select id="searchScope" onchange="runLiveSearch()">
+                <option value="all">Tìm ở cả A + B + File Chia Phần</option>
+                <option value="A">Chỉ tìm trong Nguồn A</option>
+                <option value="B">Chỉ tìm trong Nguồn B</option>
+                <option value="custom">Chỉ tìm trong File tự chọn</option>
+            </select>
+            <select id="searchMatchMode" onchange="runLiveSearch()">
+                <option value="smart">Khớp gần giống & chứa từ khóa</option>
+                <option value="exact_sub">Chỉ khớp chính xác chuỗi con</option>
+            </select>
+        </div>
+
+        <div class="search-meta">
+            <span id="searchStatus">Nhập từ khóa để tự động lọc và hiển thị tài khoản...</span>
+            <div class="box-actions" id="searchActions" style="display: none;">
+                <button class="btn-action btn-copy" onclick="copySearchResults()">📋 COPY KẾT QUẢ TÌM</button>
+                <button class="btn-action btn-download" onclick="downloadSearchResults()">💾 TẢI KẾT QUẢ</button>
+            </div>
+        </div>
+
+        <div class="search-results" id="searchResultsBox" style="display: none;"></div>
+    </div>
+
+    <!-- 3. CHỨC NĂNG CHIA PHẦN & COPY THEO SỐ LƯỢNG TỪ FILE TỰ CHỌN -->
+    <div class="card">
+        <h2>
+            <span>📦 CHIA PHẦN & COPY ACC THEO SỐ LƯỢNG</span>
+            <span id="chunkTotalInfo" style="font-size: 12px; color: var(--accent);">Chưa có dữ liệu</span>
+        </h2>
+
+        <div class="chunk-controls">
+            <div class="chunk-field">
+                <label>1. CHỌN NGUỒN / FILE ĐỂ CHIA PHẦN</label>
+                <select id="chunkSourceSelect" onchange="onChunkSourceChange()">
+                    <option value="custom">📂 File tự chọn riêng (Nạp ở dưới)</option>
+                    <option value="A">📁 Nguồn A (File / List 1)</option>
+                    <option value="B">📁 Nguồn B (File / List 2)</option>
+                    <option value="matched">⚠️ Kết quả: Acc Trùng (A ∩ B)</option>
+                    <option value="uniqueAll">✨ Kết quả: Tất cả Không Trùng (A + B)</option>
+                    <option value="uniqueA">🔹 Kết quả: Chỉ có ở A</option>
+                    <option value="uniqueB">🔸 Kết quả: Chỉ có ở B</option>
+                </select>
+            </div>
+
+            <div class="chunk-field">
+                <label>2. SỐ LƯỢNG ACC MỖI PHẦN</label>
+                <input type="number" id="chunkSizeInput" value="10" min="1" max="10000" oninput="buildChunks()">
+                <div class="quick-sizes">
+                    <button class="btn-chip" onclick="setChunkSize(5)">5</button>
+                    <button class="btn-chip" onclick="setChunkSize(10)">10</button>
+                    <button class="btn-chip" onclick="setChunkSize(20)">20</button>
+                    <button class="btn-chip" onclick="setChunkSize(50)">50</button>
+                    <button class="btn-chip" onclick="setChunkSize(100)">100</button>
+                </div>
+            </div>
+
+            <div class="chunk-field">
+                <label>3. ĐỊNH DẠNG KHI COPY PHẦN</label>
+                <select id="chunkFormatMode" onchange="buildChunks()">
+                    <option value="full_data">Toàn bộ dòng gốc (TK:MK:CK)</option>
+                    <option value="user_pass">Chỉ lấy TK:MK (Bỏ Cookie)</option>
+                    <option value="quoted">Định dạng Python: "username",</option>
+                    <option value="raw_user">Chỉ lấy Username trần</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Khu vực nạp file riêng cho tính năng chia phần -->
+        <div class="chunk-custom-upload" id="chunkCustomUploadBox">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <label class="btn-select" style="background: var(--accent); color: #0f172a; font-weight: 700;">
+                    📂 Chọn File Tự Chọn (.txt)
+                    <input type="file" id="chunkCustomFileInput" accept=".txt,.csv,.log">
+                </label>
+                <span id="chunkCustomFileName" style="font-size: 12.5px; color: var(--text-muted);">Chưa chọn file nào</span>
+            </div>
+            <button class="btn-clear" id="btnClearChunkFile" style="display: none;" onclick="clearChunkCustomFile()">🗑 Xóa file này</button>
+        </div>
+
+        <!-- Thanh Copy nhanh phần tiếp theo -->
+        <div class="chunk-next-bar" id="chunkNextBar" style="display: none;">
+            <div style="font-size: 13px;">
+                Tiến độ: <b id="chunkProgressText" style="color: #34d399;">0 / 0 phần đã copy</b>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn-copy-next" id="btnCopyNextChunk" onclick="copyNextChunk()">⚡ COPY PHẦN TIẾP THEO</button>
+                <button class="btn-action btn-secondary" onclick="resetCopiedChunks()">↺ Reset đánh dấu</button>
+            </div>
+        </div>
+
+        <!-- Danh sách các phần -->
+        <div class="chunks-grid" id="chunksGrid"></div>
+
+        <!-- Xem trước nội dung phần đang chọn -->
+        <div id="chunkPreviewWrap" style="display: none;">
+            <div class="box-header" style="margin-bottom: 6px;">
+                <span class="box-title" id="chunkPreviewTitle" style="color: var(--accent);">👁 Xem trước phần</span>
+                <button class="btn-action btn-secondary" onclick="document.getElementById('chunkPreviewWrap').style.display='none'">Đóng</button>
+            </div>
+            <textarea id="chunkPreviewText" readonly style="height: 150px; color: #38df8b;"></textarea>
+        </div>
+    </div>
 </div>
 
 <div id="toast">Thông báo</div>
 
 <script>
+    // Lưu kết quả so sánh gần nhất để dùng lại cho Chia phần
+    let lastCompare = {
+        matched: [],
+        uniqueAll: [],
+        uniqueA: [],
+        uniqueB: []
+    };
+
+    // Lưu dữ liệu file tự chọn cho phần Chia lô Copy
+    let chunkCustomRawText = '';
+    let chunkCustomFileLabel = '';
+    let currentChunks = [];
+    let copiedChunkIndices = new Set();
+    let lastSearchMatches = [];
+    let searchTimer = null;
+
     setupUpload('dropA', 'fileInputA', 'textA', 'labelA');
     setupUpload('dropB', 'fileInputB', 'textB', 'labelB');
+
+    // Upload file riêng cho mục Chia Phần
+    document.getElementById('chunkCustomFileInput').addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                chunkCustomRawText = ev.target.result;
+                chunkCustomFileLabel = file.name;
+                document.getElementById('chunkCustomFileName').textContent = `📄 ${file.name}`;
+                document.getElementById('chunkCustomFileName').style.color = '#38bdf8';
+                document.getElementById('btnClearChunkFile').style.display = 'inline-block';
+                copiedChunkIndices.clear();
+                buildChunks();
+                if (document.getElementById('searchInput').value.trim()) runLiveSearch();
+                showToast(`Đã nạp file: ${file.name}`);
+            };
+            reader.readAsText(file);
+        }
+        e.target.value = '';
+    });
+
+    function clearChunkCustomFile() {
+        chunkCustomRawText = '';
+        chunkCustomFileLabel = '';
+        document.getElementById('chunkCustomFileName').textContent = 'Chưa chọn file nào';
+        document.getElementById('chunkCustomFileName').style.color = 'var(--text-muted)';
+        document.getElementById('btnClearChunkFile').style.display = 'none';
+        copiedChunkIndices.clear();
+        buildChunks();
+        if (document.getElementById('searchInput').value.trim()) runLiveSearch();
+        showToast('Đã xóa file chia phần!');
+    }
 
     function setupUpload(dropId, inputId, textId, labelId) {
         const drop = document.getElementById(dropId);
@@ -432,32 +821,60 @@
         reader.onload = (e) => {
             textarea.value = e.target.result;
             label.textContent = `[File: ${file.name}]`;
+            onSourceChanged();
+            showToast(`Đã nạp: ${file.name}`);
         };
         reader.readAsText(file);
+    }
+
+    function onSourceChanged() {
+        if (document.getElementById('searchInput').value.trim()) {
+            scheduleSearch();
+        }
+        const chunkSrc = document.getElementById('chunkSourceSelect').value;
+        if (chunkSrc === 'A' || chunkSrc === 'B') {
+            buildChunks();
+        }
+    }
+
+    function onFormatChanged() {
+        const resultCard = document.getElementById('resultCard');
+        if (resultCard.style.display !== 'none') {
+            const formatMode = document.getElementById('formatMode').value;
+            renderToTextarea('outMatched', lastCompare.matched, formatMode);
+            renderToTextarea('outUniqueAll', lastCompare.uniqueAll, formatMode);
+            renderToTextarea('outUniqueA', lastCompare.uniqueA, formatMode);
+            renderToTextarea('outUniqueB', lastCompare.uniqueB, formatMode);
+        }
     }
 
     function clearSource(textId, labelId, fileInputId) {
         document.getElementById(textId).value = '';
         document.getElementById(labelId).textContent = '';
         document.getElementById(fileInputId).value = '';
+        onSourceChanged();
         showToast('Đã xóa dữ liệu nguồn!');
     }
 
     function resetAll() {
         clearSource('textA', 'labelA', 'fileInputA');
         clearSource('textB', 'labelB', 'fileInputB');
+        clearChunkCustomFile();
+        clearSearch();
+        lastCompare = { matched: [], uniqueAll: [], uniqueA: [], uniqueB: [] };
         document.getElementById('resultCard').style.display = 'none';
+        buildChunks();
         showToast('Đã làm mới toàn bộ!');
     }
 
     function extractUsername(line) {
-        let text = line.trim();
+        let text = line.trim().replace(/^\uFEFF/, '');
         if (!text) return null;
         text = text.replace(/^["']|["'],?$/g, '');
 
         let pColon = text.indexOf(':');
         let pSlash = text.indexOf('/');
-        
+
         let cutPos = -1;
         if (pColon !== -1 && pSlash !== -1) cutPos = Math.min(pColon, pSlash);
         else if (pColon !== -1) cutPos = pColon;
@@ -468,7 +885,7 @@
     }
 
     function extractUserPass(line) {
-        let text = line.trim();
+        let text = line.trim().replace(/^\uFEFF/, '');
         if (!text) return '';
         text = text.replace(/^["']|["'],?$/g, '');
 
@@ -490,10 +907,17 @@
         return text;
     }
 
+    function formatItem(item, mode) {
+        if (mode === 'user_pass') return extractUserPass(item.fullData);
+        if (mode === 'quoted') return `"${item.user}",`;
+        if (mode === 'raw_user') return item.user;
+        return item.fullData;
+    }
+
     function parseInput(rawText) {
         const map = new Map();
         rawText.split(/\r?\n/).forEach(line => {
-            const trimmed = line.trim();
+            const trimmed = line.trim().replace(/^\uFEFF/, '');
             if (!trimmed) return;
             const u = extractUsername(trimmed);
             if (u && !map.has(u.toLowerCase())) {
@@ -501,6 +925,17 @@
             }
         });
         return map;
+    }
+
+    function parseListAllLines(rawText) {
+        const arr = [];
+        rawText.split(/\r?\n/).forEach(line => {
+            const trimmed = line.trim().replace(/^\uFEFF/, '');
+            if (!trimmed) return;
+            const u = extractUsername(trimmed) || trimmed;
+            arr.push({ user: u, fullData: trimmed });
+        });
+        return arr;
     }
 
     function processCompare() {
@@ -521,20 +956,22 @@
         const uniqueBList = [];
 
         mapA.forEach((valA, keyA) => {
-            if (mapB.has(keyA)) {
-                matchedList.push(valA);
-            } else {
-                uniqueAList.push(valA);
-            }
+            if (mapB.has(keyA)) matchedList.push(valA);
+            else uniqueAList.push(valA);
         });
 
         mapB.forEach((valB, keyB) => {
-            if (!mapA.has(keyB)) {
-                uniqueBList.push(valB);
-            }
+            if (!mapA.has(keyB)) uniqueBList.push(valB);
         });
 
         const uniqueAllList = [...uniqueAList, ...uniqueBList];
+
+        lastCompare = {
+            matched: matchedList,
+            uniqueAll: uniqueAllList,
+            uniqueA: uniqueAList,
+            uniqueB: uniqueBList
+        };
 
         renderToTextarea('outMatched', matchedList, formatMode);
         renderToTextarea('outUniqueAll', uniqueAllList, formatMode);
@@ -551,41 +988,407 @@
         const resultCard = document.getElementById('resultCard');
         resultCard.style.display = 'block';
         resultCard.scrollIntoView({ behavior: 'smooth' });
+
+        // Cập nhật luôn khu vực chia phần nếu đang chọn nguồn từ kết quả so sánh
+        buildChunks();
     }
 
     function renderToTextarea(elemId, list, formatMode) {
-        let text = "";
-        if (formatMode === 'user_pass') {
-            text = list.map(i => extractUserPass(i.fullData)).join('\n');
-        } else if (formatMode === 'quoted') {
-            text = list.map(i => `"${i.user}",`).join('\n');
-        } else if (formatMode === 'raw_user') {
-            text = list.map(i => i.user).join('\n');
-        } else {
-            text = list.map(i => i.fullData).join('\n');
+        document.getElementById(elemId).value = list.map(i => formatItem(i, formatMode)).join('\n');
+    }
+
+    // ================= TÌM KIẾM NHANH =================
+    function scheduleSearch() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(runLiveSearch, 120);
+    }
+
+    function clearSearch() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('btnClearSearch').style.display = 'none';
+        document.getElementById('searchResultsBox').style.display = 'none';
+        document.getElementById('searchActions').style.display = 'none';
+        document.getElementById('searchStatus').textContent = 'Nhập từ khóa để tự động lọc và hiển thị tài khoản...';
+        lastSearchMatches = [];
+    }
+
+    // Kiểm tra khớp gần giống (subsequence / gõ thiếu ký tự vẫn ra)
+    function isFuzzyMatch(targetLower, queryLower) {
+        if (targetLower.includes(queryLower)) return true;
+        // Hỗ trợ gõ nhiều từ cách nhau bởi dấu cách
+        const tokens = queryLower.split(/\s+/).filter(Boolean);
+        if (tokens.length > 1 && tokens.every(t => targetLower.includes(t))) return true;
+
+        // Khớp thứ tự ký tự (chỉ áp dụng cho username/pass khi từ khóa <= 30 ký tự)
+        if (queryLower.length >= 2 && queryLower.length <= 30) {
+            let qi = 0;
+            for (let i = 0; i < targetLower.length && qi < queryLower.length; i++) {
+                if (targetLower[i] === queryLower[qi]) qi++;
+            }
+            if (qi === queryLower.length) return true;
         }
-        document.getElementById(elemId).value = text;
+        return false;
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function highlightText(text, query) {
+        if (!query) return escapeHtml(text);
+        const safeText = escapeHtml(text);
+        const safeQuery = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        try {
+            const re = new RegExp(`(${safeQuery})`, 'gi');
+            return safeText.replace(re, '<mark>$1</mark>');
+        } catch (e) {
+            return safeText;
+        }
+    }
+
+    function runLiveSearch() {
+        const rawQuery = document.getElementById('searchInput').value.trim();
+        const btnX = document.getElementById('btnClearSearch');
+        const resultsBox = document.getElementById('searchResultsBox');
+        const actionsBox = document.getElementById('searchActions');
+        const statusEl = document.getElementById('searchStatus');
+
+        btnX.style.display = rawQuery ? 'block' : 'none';
+
+        if (!rawQuery) {
+            resultsBox.style.display = 'none';
+            actionsBox.style.display = 'none';
+            statusEl.textContent = 'Nhập từ khóa để tự động lọc và hiển thị tài khoản...';
+            lastSearchMatches = [];
+            return;
+        }
+
+        const scope = document.getElementById('searchScope').value;
+        const matchMode = document.getElementById('searchMatchMode').value;
+        const qLower = rawQuery.toLowerCase();
+
+        // Gom nguồn tìm kiếm
+        const pool = [];
+        if (scope === 'all' || scope === 'A') {
+            parseListAllLines(document.getElementById('textA').value).forEach(it => pool.push({ ...it, source: 'Nguồn A', badge: 'badge-a' }));
+        }
+        if (scope === 'all' || scope === 'B') {
+            parseListAllLines(document.getElementById('textB').value).forEach(it => pool.push({ ...it, source: 'Nguồn B', badge: 'badge-b' }));
+        }
+        if (scope === 'all' || scope === 'custom') {
+            parseListAllLines(chunkCustomRawText).forEach(it => pool.push({ ...it, source: chunkCustomFileLabel || 'File tự chọn', badge: 'badge-match' }));
+        }
+
+        if (pool.length === 0) {
+            resultsBox.style.display = 'none';
+            actionsBox.style.display = 'none';
+            statusEl.textContent = 'Chưa có dữ liệu acc nào để tìm kiếm. Hãy nạp file hoặc dán acc trước.';
+            lastSearchMatches = [];
+            return;
+        }
+
+        const matches = [];
+        pool.forEach(item => {
+            const fullLower = item.fullData.toLowerCase();
+            const userPass = extractUserPass(item.fullData);
+            const userPassLower = userPass.toLowerCase();
+
+            let matched = false;
+            let matchWhere = '';
+
+            if (fullLower.includes(qLower)) {
+                matched = true;
+                if (item.user.toLowerCase().includes(qLower)) matchWhere = 'Tên Acc';
+                else if (userPassLower.includes(qLower)) matchWhere = 'Mật khẩu';
+                else matchWhere = 'Cookie';
+            } else if (matchMode === 'smart' && isFuzzyMatch(userPassLower, qLower)) {
+                matched = true;
+                matchWhere = 'Gần giống';
+            }
+
+            if (matched) {
+                matches.push({ ...item, userPass, matchWhere });
+            }
+        });
+
+        lastSearchMatches = matches;
+
+        if (matches.length === 0) {
+            statusEl.innerHTML = `Không tìm thấy acc nào khớp với <b style="color:#f87171">"${escapeHtml(rawQuery)}"</b>`;
+            resultsBox.style.display = 'none';
+            actionsBox.style.display = 'none';
+            return;
+        }
+
+        statusEl.innerHTML = `Tìm thấy <b style="color:#34d399">${matches.length}</b> tài khoản khớp với <b>"${escapeHtml(rawQuery)}"</b>`;
+        actionsBox.style.display = 'flex';
+        resultsBox.style.display = 'flex';
+
+        // Giới hạn hiển thị DOM 150 dòng đầu để điện thoại không bị lag (Copy vẫn copy đủ 100%)
+        const maxRender = 150;
+        const slice = matches.slice(0, maxRender);
+        let html = '';
+
+        slice.forEach((m, idx) => {
+            const hasCookie = m.fullData.length > m.userPass.length + 2;
+            const cookiePart = hasCookie ? m.fullData.substring(m.userPass.length) : '';
+            html += `
+                <div class="search-item">
+                    <div class="search-item-info">
+                        <div class="search-item-top">
+                            <span class="badge ${m.badge}">${escapeHtml(m.source)}</span>
+                            <span class="badge badge-match">Khớp: ${m.matchWhere}</span>
+                            <span style="color:#38df8b; font-weight:600;">${highlightText(m.userPass, rawQuery)}</span>
+                        </div>
+                        ${cookiePart ? `<div class="search-cookie-preview">${highlightText(cookiePart.substring(0, 140), rawQuery)}...</div>` : ''}
+                    </div>
+                    <button class="btn-action btn-copy" onclick="copySingleSearch(${idx})">📋 Copy</button>
+                </div>
+            `;
+        });
+
+        if (matches.length > maxRender) {
+            html += `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px;">
+                Đang hiển thị ${maxRender}/${matches.length} acc (Bấm "COPY KẾT QUẢ TÌM" để lấy toàn bộ ${matches.length} acc).
+            </div>`;
+        }
+
+        resultsBox.innerHTML = html;
+    }
+
+    function copySingleSearch(idx) {
+        const item = lastSearchMatches[idx];
+        if (!item) return;
+        const formatMode = document.getElementById('formatMode').value;
+        const text = formatItem(item, formatMode);
+        copyTextToClipboard(text, `Đã copy: ${item.user}`);
+    }
+
+    function copySearchResults() {
+        if (lastSearchMatches.length === 0) return;
+        const formatMode = document.getElementById('formatMode').value;
+        const text = lastSearchMatches.map(i => formatItem(i, formatMode)).join('\n');
+        copyTextToClipboard(text, `Đã copy ${lastSearchMatches.length} acc tìm thấy!`);
+    }
+
+    function downloadSearchResults() {
+        if (lastSearchMatches.length === 0) return;
+        const formatMode = document.getElementById('formatMode').value;
+        const text = lastSearchMatches.map(i => formatItem(i, formatMode)).join('\n');
+        downloadStringAsTxt(text, '_TIM_KIEM');
+    }
+
+    // ================= CHIA PHẦN & COPY THEO SỐ LƯỢNG =================
+    function onChunkSourceChange() {
+        const src = document.getElementById('chunkSourceSelect').value;
+        document.getElementById('chunkCustomUploadBox').style.display = (src === 'custom') ? 'flex' : 'none';
+        copiedChunkIndices.clear();
+        buildChunks();
+    }
+
+    function setChunkSize(n) {
+        document.getElementById('chunkSizeInput').value = n;
+        copiedChunkIndices.clear();
+        buildChunks();
+    }
+
+    function getChunkSourceList() {
+        const src = document.getElementById('chunkSourceSelect').value;
+        if (src === 'custom') return parseListAllLines(chunkCustomRawText);
+        if (src === 'A') return parseListAllLines(document.getElementById('textA').value);
+        if (src === 'B') return parseListAllLines(document.getElementById('textB').value);
+        if (src === 'matched') return lastCompare.matched;
+        if (src === 'uniqueAll') return lastCompare.uniqueAll;
+        if (src === 'uniqueA') return lastCompare.uniqueA;
+        if (src === 'uniqueB') return lastCompare.uniqueB;
+        return [];
+    }
+
+    function buildChunks() {
+        const list = getChunkSourceList();
+        const sizeInput = parseInt(document.getElementById('chunkSizeInput').value, 10);
+        const chunkSize = (isNaN(sizeInput) || sizeInput < 1) ? 10 : sizeInput;
+        const formatMode = document.getElementById('chunkFormatMode').value;
+
+        const infoEl = document.getElementById('chunkTotalInfo');
+        const gridEl = document.getElementById('chunksGrid');
+        const nextBar = document.getElementById('chunkNextBar');
+        document.getElementById('chunkPreviewWrap').style.display = 'none';
+
+        currentChunks = [];
+
+        if (list.length === 0) {
+            infoEl.textContent = 'Chưa có dữ liệu';
+            gridEl.innerHTML = '<div style="grid-column:1/-1; font-size:12.5px; color:var(--text-muted); padding:8px;">Hãy chọn file tự chọn hoặc nạp dữ liệu vào nguồn tương ứng để chia phần.</div>';
+            nextBar.style.display = 'none';
+            return;
+        }
+
+        for (let i = 0; i < list.length; i += chunkSize) {
+            const partItems = list.slice(i, i + chunkSize);
+            const startNum = i + 1;
+            const endNum = i + partItems.length;
+            const text = partItems.map(item => formatItem(item, formatMode)).join('\n');
+            currentChunks.push({
+                index: currentChunks.length,
+                start: startNum,
+                end: endNum,
+                count: partItems.length,
+                text: text
+            });
+        }
+
+        infoEl.textContent = `Tổng: ${list.length} acc → ${currentChunks.length} phần`;
+        nextBar.style.display = 'flex';
+        renderChunksUI();
+    }
+
+    function renderChunksUI() {
+        const gridEl = document.getElementById('chunksGrid');
+        let html = '';
+
+        currentChunks.forEach((ch, idx) => {
+            const isCopied = copiedChunkIndices.has(idx);
+            html += `
+                <div class="chunk-card ${isCopied ? 'copied' : ''}" id="chunk_card_${idx}">
+                    <div class="chunk-card-title">
+                        <span>Phần ${idx + 1}</span>
+                        <span style="font-size:11px; color:${isCopied ? '#34d399' : 'var(--accent)'};">
+                            ${isCopied ? '✅ Đã copy' : `${ch.count} acc`}
+                        </span>
+                    </div>
+                    <div class="chunk-card-sub">Acc số ${ch.start} → ${ch.end}</div>
+                    <div class="chunk-card-btns">
+                        <button class="btn-action btn-copy" onclick="copyChunk(${idx})">📋 Copy</button>
+                        <button class="btn-action btn-secondary" onclick="previewChunk(${idx})">👁 Xem</button>
+                        <button class="btn-action btn-download" onclick="downloadChunk(${idx})">💾</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        gridEl.innerHTML = html;
+        updateChunkProgressBar();
+    }
+
+    function updateChunkProgressBar() {
+        const total = currentChunks.length;
+        const done = copiedChunkIndices.size;
+        document.getElementById('chunkProgressText').textContent = `${done} / ${total} phần đã copy`;
+
+        // Tìm phần tiếp theo chưa copy
+        let nextIdx = -1;
+        for (let i = 0; i < total; i++) {
+            if (!copiedChunkIndices.has(i)) {
+                nextIdx = i;
+                break;
+            }
+        }
+        const btnNext = document.getElementById('btnCopyNextChunk');
+        if (nextIdx === -1) {
+            btnNext.textContent = '🎉 ĐÃ COPY HẾT TẤT CẢ PHẦN';
+        } else {
+            const ch = currentChunks[nextIdx];
+            btnNext.textContent = `⚡ COPY PHẦN ${nextIdx + 1}/${total} (${ch.start}-${ch.end})`;
+        }
+    }
+
+    function copyChunk(idx) {
+        const ch = currentChunks[idx];
+        if (!ch) return;
+        copyTextToClipboard(ch.text, `Đã copy Phần ${idx + 1} (${ch.count} acc: #${ch.start}→#${ch.end})`);
+        copiedChunkIndices.add(idx);
+        renderChunksUI();
+        previewChunk(idx, true);
+    }
+
+    function copyNextChunk() {
+        let nextIdx = -1;
+        for (let i = 0; i < currentChunks.length; i++) {
+            if (!copiedChunkIndices.has(i)) {
+                nextIdx = i;
+                break;
+            }
+        }
+        if (nextIdx === -1) {
+            showToast('Bạn đã copy hết tất cả các phần rồi!');
+            return;
+        }
+        copyChunk(nextIdx);
+        const card = document.getElementById(`chunk_card_${nextIdx}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function previewChunk(idx, silent = false) {
+        const ch = currentChunks[idx];
+        if (!ch) return;
+        document.getElementById('chunkPreviewTitle').textContent = `👁 Xem trước Phần ${idx + 1} (Acc ${ch.start} → ${ch.end} | ${ch.count} acc)`;
+        document.getElementById('chunkPreviewText').value = ch.text;
+        const wrap = document.getElementById('chunkPreviewWrap');
+        wrap.style.display = 'block';
+        if (!silent) wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function downloadChunk(idx) {
+        const ch = currentChunks[idx];
+        if (!ch) return;
+        downloadStringAsTxt(ch.text, `_PHAN_${idx + 1}_${ch.start}-${ch.end}`);
+    }
+
+    function resetCopiedChunks() {
+        copiedChunkIndices.clear();
+        renderChunksUI();
+        showToast('Đã đặt lại trạng thái copy các phần!');
+    }
+
+    // ================= TIỆN ÍCH COPY & TẢI FILE (HỖ TRỢ TỐT TRÊN ĐIỆN THOẠI) =================
+    function copyTextToClipboard(text, toastMsg) {
+        if (!text || !text.trim()) {
+            alert('Không có nội dung để sao chép!');
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(toastMsg || 'Đã sao chép vào bộ nhớ tạm!');
+            }).catch(() => {
+                fallbackCopy(text, toastMsg);
+            });
+        } else {
+            fallbackCopy(text, toastMsg);
+        }
+    }
+
+    function fallbackCopy(text, toastMsg) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        try {
+            document.execCommand('copy');
+            showToast(toastMsg || 'Đã sao chép vào bộ nhớ tạm!');
+        } catch (err) {
+            alert('Trình duyệt chặn tự động copy, vui lòng chọn thủ công.');
+        }
+        document.body.removeChild(temp);
     }
 
     function copyBox(id) {
         const el = document.getElementById(id);
         if (!el.value.trim()) {
-            alert("Khung này không có tài khoản nào!");
+            alert('Khung này không có tài khoản nào!');
             return;
         }
-        navigator.clipboard.writeText(el.value).then(() => {
-            showToast("Đã sao chép vào bộ nhớ tạm!");
-        });
+        copyTextToClipboard(el.value, 'Đã sao chép vào bộ nhớ tạm!');
     }
 
-    function downloadBox(id, suffix = "") {
-        const el = document.getElementById(id);
-        const content = el.value.trim();
-        if (!content) {
-            alert("Không có dữ liệu để tải về!");
+    function downloadStringAsTxt(content, suffix = '') {
+        if (!content || !content.trim()) {
+            alert('Không có dữ liệu để tải về!');
             return;
         }
-
         let baseName = document.getElementById('customFileName').value.trim() || 'acc_loc';
         baseName = baseName.replace(/\.txt$/i, '');
         const fullFileName = `${baseName}${suffix}.txt`;
@@ -603,12 +1406,20 @@
         showToast(`Đã tải: ${fullFileName}`);
     }
 
-    function showToast(msg) {
-        const toast = document.getElementById("toast");
-        toast.textContent = msg;
-        toast.className = "show";
-        setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 1500);
+    function downloadBox(id, suffix = '') {
+        const el = document.getElementById(id);
+        downloadStringAsTxt(el.value.trim(), suffix);
     }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'show';
+        setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 1600);
+    }
+
+    // Khởi tạo trạng thái ban đầu
+    buildChunks();
 </script>
 </body>
 </html>
