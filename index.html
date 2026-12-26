@@ -3,1871 +3,1798 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>So Sánh, Tìm Kiếm, Chia Phần & Quản Lý Xóa/Thêm Acc</title>
+    <title>Find Name Acc — Tìm Kiếm, Copy Nhanh & Lọc Trùng</title>
     <style>
         :root {
-            --bg: #0b1120;
-            --card: #1e293b;
-            --card-inner: #0f172a;
-            --border: #334155;
-            --text: #f8fafc;
+            --bg: #090d16;
+            --surface: #111827;
+            --surface-2: #161f32;
+            --surface-hover: #1c2840;
+            --border: #243044;
+            --border-strong: #33435c;
+            --text: #f1f5f9;
             --text-muted: #94a3b8;
+            --text-dim: #64748b;
+
             --accent: #38bdf8;
-            --accent-hover: #0284c7;
-            --btn-copy: #10b981;
-            --btn-copy-hover: #059669;
-            --btn-download: #8b5cf6;
-            --btn-download-hover: #7c3aed;
-            --danger: #ef4444;
-            --danger-hover: #dc2626;
-            --warning: #f59e0b;
+            --accent-bg: rgba(56, 189, 248, 0.12);
+            --accent-border: rgba(56, 189, 248, 0.35);
+
+            --green: #10b981;
+            --green-hover: #059669;
+            --green-bg: rgba(16, 185, 129, 0.14);
+            --green-border: rgba(16, 185, 129, 0.45);
+
+            --amber: #f59e0b;
+            --amber-bg: rgba(245, 158, 11, 0.14);
+            --amber-border: rgba(245, 158, 11, 0.35);
+
+            --violet: #a78bfa;
+            --violet-bg: rgba(167, 139, 250, 0.14);
+            --violet-border: rgba(167, 139, 250, 0.35);
+
+            --red: #f87171;
+            --red-bg: rgba(239, 68, 68, 0.12);
+            --red-border: rgba(239, 68, 68, 0.35);
+
+            --radius: 12px;
+            --radius-sm: 8px;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background:
+                radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.08), transparent),
+                var(--bg);
             color: var(--text);
-            padding: 16px;
+            min-height: 100vh;
+            padding: 14px;
+            line-height: 1.45;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            gap: 14px;
+            padding-bottom: 48px;
         }
-        .container { width: 100%; max-width: 1200px; display: flex; flex-direction: column; gap: 18px; }
-        .header { text-align: center; }
-        .header h1 { font-size: 22px; color: var(--accent); }
-        .header p { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
 
-        .grid-inputs {
+        /* ===== HEADER ===== */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 6px 2px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
+            place-items: center;
+            font-size: 18px;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.3);
+            flex-shrink: 0;
         }
-        @media (min-width: 768px) {
-            .grid-inputs { grid-template-columns: 1fr 1fr; }
+        .brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .brand p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .data-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        .data-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-dim);
+        }
+        .data-pill.has-data {
+            color: #34d399;
+            border-color: var(--green-border);
+            background: var(--green-bg);
+        }
+        .data-pill.has-data .dot {
+            background: #34d399;
+            box-shadow: 0 0 8px #34d399;
         }
 
+        /* ===== CARDS ===== */
         .card {
-            background: var(--card);
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius);
             padding: 16px;
             display: flex;
             flex-direction: column;
             gap: 12px;
         }
-        .card h2 {
-            font-size: 15px;
-            color: var(--text);
+        .card-head {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
+            gap: 10px;
             flex-wrap: wrap;
-            gap: 8px;
         }
-
-        .header-actions {
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
         }
-        .btn-clear {
-            background: transparent;
-            color: var(--danger);
-            border: 1px solid var(--danger);
-            padding: 4px 9px;
-            border-radius: 5px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        .btn-clear:hover {
-            background: var(--danger);
-            color: #fff;
-        }
+        .muted { color: var(--text-muted); font-size: 12px; }
 
-        textarea {
-            width: 100%;
-            height: 160px;
-            background: var(--card-inner);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            padding: 12px;
-            font-family: monospace;
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 7px 12px;
             font-size: 12.5px;
-            resize: vertical;
-        }
-        textarea:focus { outline: none; border-color: var(--accent); }
-
-        .drop-zone {
-            border: 2px dashed var(--border);
-            border-radius: 8px;
-            padding: 12px;
-            text-align: center;
-            background: var(--card-inner);
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.2s;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            font-family: inherit;
         }
-        .drop-zone.dragover { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
-        .drop-zone p { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
-        .btn-select {
-            background: #334155;
-            color: var(--text);
-            padding: 6px 14px;
-            border-radius: 5px;
-            font-size: 12px;
-            cursor: pointer;
-            display: inline-block;
-        }
-        .btn-select:hover { background: #475569; }
-        input[type="file"] { display: none; }
+        .btn:active { transform: scale(0.98); }
+        .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 6px; }
+        .btn-primary { background: var(--accent); color: #082f49; }
+        .btn-primary:hover { background: #7dd3fc; }
+        .btn-green { background: var(--green); color: #022c22; }
+        .btn-green:hover { background: #34d399; }
+        .btn-violet { background: var(--violet-bg); color: #c4b5fd; border-color: var(--violet-border); }
+        .btn-violet:hover { background: rgba(167, 139, 250, 0.24); }
+        .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+        .btn-ghost:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+        .btn-danger { background: transparent; color: var(--red); border-color: var(--red-border); }
+        .btn-danger:hover { background: var(--red-bg); }
+        .btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-        .settings-bar {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .setting-item { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
-        select, input[type="text"], input[type="number"] {
-            background: var(--card-inner);
+        /* ===== FORM ELEMENTS ===== */
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            background: var(--bg);
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 8px 10px;
-            border-radius: 6px;
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
             font-size: 13px;
             outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            font-family: inherit;
         }
-        select:focus, input[type="text"]:focus, input[type="number"]:focus {
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
             border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
         }
+        textarea {
+            width: 100%;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+        input[type="file"] { display: none; }
 
-        .action-buttons {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 10px;
-        }
-        .btn-run {
-            padding: 13px;
-            font-size: 15px;
-            font-weight: 600;
-            background: var(--accent);
-            color: #0f172a;
-            border: none;
-            border-radius: 8px;
+        /* ===== DATA PANEL (COLLAPSIBLE) ===== */
+        .data-panel-toggle {
             cursor: pointer;
-            transition: 0.2s;
+            user-select: none;
         }
-        .btn-run:hover { background: var(--accent-hover); color: #fff; }
-
-        .btn-reset-all {
-            padding: 13px 16px;
-            font-size: 13px;
-            font-weight: 600;
-            background: transparent;
-            color: var(--danger);
-            border: 1px solid var(--danger);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: 0.2s;
-            white-space: nowrap;
-        }
-        .btn-reset-all:hover { background: var(--danger); color: #fff; }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 10px;
-        }
-        .stat-card {
-            background: var(--card-inner);
-            border: 1px solid var(--border);
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 12px;
-        }
-        .stat-card .num { font-size: 20px; font-weight: 700; margin-top: 4px; }
-        .c-matched { color: var(--warning); }
-        .c-unique-all { color: #34d399; }
-        .c-unique-a { color: var(--accent); }
-        .c-unique-b { color: #a78bfa; }
-        .c-danger { color: var(--danger); }
-
-        .output-grid {
+        .data-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 14px;
+            gap: 12px;
         }
         @media (min-width: 768px) {
-            .output-grid { grid-template-columns: 1fr 1fr; }
+            .data-grid.two-col { grid-template-columns: 1fr 1fr; }
         }
-        .output-box {
-            background: var(--card-inner);
+        .source-box {
+            background: var(--surface-2);
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: 10px;
             padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
+            transition: border-color 0.15s;
         }
-        .box-header {
+        .source-box.dragover {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+        }
+        .source-head {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             flex-wrap: wrap;
+        }
+        .source-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
             gap: 6px;
         }
-        .box-title { font-size: 12px; font-weight: 700; }
-        .box-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .source-box textarea { height: 112px; }
 
-        .btn-action {
-            color: white;
+        /* ===== NAVIGATION TABS ===== */
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 5px;
+        }
+        @media (max-width: 640px) {
+            .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+        }
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 10px;
             border: none;
-            padding: 6px 10px;
-            border-radius: 5px;
-            font-size: 11.5px;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: 0.15s;
+            transition: all 0.15s ease;
+            font-family: inherit;
         }
-        .btn-copy { background: var(--btn-copy); }
-        .btn-copy:hover { background: var(--btn-copy-hover); }
-        .btn-download { background: var(--btn-download); }
-        .btn-download:hover { background: var(--btn-download-hover); }
-        .btn-secondary { background: #334155; }
-        .btn-secondary:hover { background: #475569; }
-        .btn-danger { background: var(--danger); }
-        .btn-danger:hover { background: var(--danger-hover); }
-        .btn-accent { background: var(--accent); color: #0f172a; }
-        .btn-accent:hover { background: var(--accent-hover); color: #fff; }
-        .output-box textarea { height: 210px; color: #38df8b; }
+        .nav-tab:hover { color: var(--text); background: var(--surface-2); }
+        .nav-tab.active {
+            background: var(--accent-bg);
+            color: var(--accent);
+            box-shadow: inset 0 0 0 1px var(--accent-border);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: flex; flex-direction: column; gap: 14px; }
 
-        /* === SEARCH SECTION === */
-        .search-controls {
+        /* ===== SEARCH CONTROLS ===== */
+        .search-bar-row {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 10px;
+            gap: 8px;
         }
         @media (min-width: 768px) {
-            .search-controls { grid-template-columns: 1fr auto auto; }
+            .search-bar-row { grid-template-columns: 1fr auto auto auto; }
         }
-        .search-input-wrap {
+        .search-wrap {
             position: relative;
             display: flex;
             align-items: center;
         }
-        .search-input-wrap input {
-            width: 100%;
-            padding: 11px 36px 11px 12px;
+        .search-wrap .search-ico {
+            position: absolute;
+            left: 12px;
+            color: var(--text-dim);
+            pointer-events: none;
             font-size: 14px;
-            border-radius: 8px;
         }
-        .search-clear-x {
+        .search-wrap input {
+            width: 100%;
+            padding: 11px 36px 11px 36px;
+            font-size: 14px;
+        }
+        .search-x {
             position: absolute;
             right: 8px;
             background: transparent;
             border: none;
             color: var(--text-muted);
-            font-size: 16px;
             cursor: pointer;
-            padding: 4px;
+            padding: 4px 6px;
+            font-size: 14px;
+            border-radius: 4px;
             display: none;
         }
-        .search-clear-x:hover { color: #fff; }
-        .search-meta {
+        .search-x:hover { color: #fff; background: var(--surface-hover); }
+
+        .tip-bar {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            background: rgba(56, 189, 248, 0.06);
+            border: 1px dashed rgba(56, 189, 248, 0.25);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+        }
+        .tip-bar b { color: var(--accent); }
+
+        .meta-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             flex-wrap: wrap;
             gap: 8px;
             font-size: 12.5px;
             color: var(--text-muted);
         }
-        .search-results {
-            max-height: 320px;
-            overflow-y: auto;
+
+        /* ===== RESULT LIST & CLICK-TO-COPY CELLS ===== */
+        .results-list {
             display: flex;
             flex-direction: column;
             gap: 8px;
-            background: var(--card-inner);
+            max-height: 540px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .results-list::-webkit-scrollbar { width: 6px; }
+        .results-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+        .acc-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.15s;
+        }
+        .acc-card:hover { border-color: var(--border-strong); }
+
+        .acc-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .badge-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.01em;
+        }
+        .badge-a { background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent-border); }
+        .badge-b { background: var(--violet-bg); color: var(--violet); border: 1px solid var(--violet-border); }
+        .badge-match { background: var(--amber-bg); color: #fbbf24; border: 1px solid var(--amber-border); }
+        .badge-query { background: var(--green-bg); color: #34d399; border: 1px solid var(--green-border); font-family: var(--mono); }
+
+        .fields-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 7px;
+        }
+        .fields-grid.has-cookie {
+            grid-template-columns: 1fr 1fr;
+        }
+        @media (max-width: 600px) {
+            .fields-grid.has-cookie { grid-template-columns: 1fr; }
+        }
+
+        .copy-cell {
+            position: relative;
+            background: var(--bg);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 10px;
-        }
-        .search-item {
-            background: #162033;
-            border: 1px solid #293548;
-            border-radius: 6px;
-            padding: 9px 10px;
+            padding: 7px 10px;
+            cursor: pointer;
+            transition: all 0.14s ease;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-        .search-item-info {
+            flex-direction: column;
+            gap: 2px;
             min-width: 0;
-            flex: 1;
-            font-family: monospace;
-            font-size: 12px;
-            word-break: break-all;
+            user-select: none;
+            text-align: left;
+            width: 100%;
+            color: var(--text);
         }
-        .search-item-top {
+        .copy-cell:hover {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.06);
+        }
+        .copy-cell:active { transform: scale(0.99); }
+        .copy-cell.span-full { grid-column: 1 / -1; }
+        .copy-cell.copied {
+            border-color: var(--green) !important;
+            background: var(--green-bg) !important;
+        }
+
+        .cell-head {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 6px;
-            flex-wrap: wrap;
-            margin-bottom: 3px;
         }
-        .badge {
+        .cell-tag {
             font-size: 10px;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
-        .badge-a { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
-        .badge-b { background: rgba(167, 139, 250, 0.2); color: #a78bfa; }
-        .badge-match { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
-        .badge-del { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-        .badge-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-        .search-cookie-preview {
-            color: var(--text-muted);
-            font-size: 11px;
+        .tag-tk { color: #38bdf8; }
+        .tag-mk { color: #34d399; }
+        .tag-ck { color: #fbbf24; }
+        .cell-hint {
+            font-size: 10px;
+            color: var(--text-dim);
+            font-weight: 600;
+            transition: color 0.15s;
+        }
+        .copy-cell:hover .cell-hint { color: var(--accent); }
+        .copy-cell.copied .cell-hint { color: #34d399; }
+
+        .cell-val {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--text);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .cell-val.ck-val {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
         mark {
             background: rgba(245, 158, 11, 0.35);
-            color: #fde68a;
+            color: #fef08a;
+            border-radius: 3px;
             padding: 0 2px;
-            border-radius: 2px;
         }
 
-        /* === BATCH / CHUNK COPY SECTION === */
-        .chunk-controls {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-            background: var(--card-inner);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 14px;
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-muted);
+            font-size: 13px;
+            background: var(--bg);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
         }
-        @media (min-width: 768px) {
-            .chunk-controls { grid-template-columns: 1.3fr 1fr 1fr; }
-        }
-        .chunk-field {
+        .empty-state .big-ico { font-size: 28px; margin-bottom: 6px; }
+
+        /* ===== BULK SEARCH ===== */
+        .bulk-options {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
         }
-        .chunk-field label {
+        .check-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             font-size: 12px;
             color: var(--text-muted);
-            font-weight: 600;
-        }
-        .quick-sizes {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-        }
-        .btn-chip {
-            background: #334155;
-            color: var(--text);
-            border: none;
-            padding: 4px 9px;
-            border-radius: 4px;
-            font-size: 11px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
             cursor: pointer;
+            user-select: none;
         }
-        .btn-chip:hover { background: var(--accent); color: #0f172a; }
+        .check-pill input { accent-color: var(--accent); cursor: pointer; }
 
-        .chunk-custom-upload {
-            background: #131c2e;
-            border: 1px dashed var(--border);
-            border-radius: 8px;
-            padding: 12px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .chunk-next-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            border-radius: 8px;
-            padding: 10px 12px;
-        }
-        .btn-copy-next {
-            background: var(--btn-copy);
-            color: #fff;
-            border: none;
-            padding: 10px 16px;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .btn-copy-next:hover { background: var(--btn-copy-hover); }
-
-        .chunks-grid {
+        .stats-row {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 10px;
-            max-height: 300px;
-            overflow-y: auto;
-            padding: 2px;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 8px;
         }
-        .chunk-card {
-            background: var(--card-inner);
+        .stat-box {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .stat-box .s-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        .stat-box .s-val { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+
+        .sub-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .sub-tab {
+            padding: 6px 12px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .sub-tab.active-green { background: var(--green-bg); color: #34d399; border-color: var(--green-border); }
+        .sub-tab.active-red { background: var(--red-bg); color: #fca5a5; border-color: var(--red-border); }
+        .sub-tab.active-accent { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+
+        .not-found-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding: 10px;
+            background: var(--bg);
             border: 1px solid var(--border);
             border-radius: 8px;
+        }
+        .nf-chip {
+            font-family: var(--mono);
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: var(--red-bg);
+            border: 1px solid var(--red-border);
+            color: #fca5a5;
+            cursor: pointer;
+        }
+        .nf-chip:hover { background: rgba(239, 68, 68, 0.24); }
+
+        /* ===== CHUNKS ===== */
+        .chunk-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .field-col { display: flex; flex-direction: column; gap: 5px; }
+        .field-col label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+        .chip-row { display: flex; gap: 4px; flex-wrap: wrap; }
+        .chip-btn {
+            background: var(--bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 4px 9px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        .chunk-progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--green-bg);
+            border: 1px solid var(--green-border);
+            border-radius: 10px;
+            padding: 10px 14px;
+        }
+        .chunks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+            gap: 8px;
+            max-height: 360px;
+            overflow-y: auto;
+        }
+        .chunk-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
             padding: 10px;
             display: flex;
             flex-direction: column;
             gap: 8px;
-            transition: 0.15s;
         }
         .chunk-card.copied {
-            border-color: var(--btn-copy);
-            background: rgba(16, 185, 129, 0.08);
-        }
-        .chunk-card-title {
-            font-size: 13px;
-            font-weight: 700;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .chunk-card-sub {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-        .chunk-card-btns {
-            display: flex;
-            gap: 6px;
-        }
-        .chunk-card-btns .btn-action { flex: 1; text-align: center; }
-
-        /* === MANAGER SECTION (DÁN, TÌM, XÓA, THÊM ACC) === */
-        .mgr-panel {
-            background: var(--card-inner);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .mgr-tabs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .mgr-tab-btn {
-            background: #1e293b;
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-            padding: 7px 12px;
-            border-radius: 6px;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .mgr-tab-btn.active-ok {
-            background: rgba(16, 185, 129, 0.16);
-            color: #34d399;
-            border-color: #10b981;
-        }
-        .mgr-tab-btn.active-del {
-            background: rgba(239, 68, 68, 0.16);
-            color: #f87171;
-            border-color: #ef4444;
-        }
-        .mgr-bulk-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #131c2e;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 8px 10px;
-            font-size: 12.5px;
-        }
-        .mgr-item {
-            background: #162033;
-            border: 1px solid #293548;
-            border-radius: 6px;
-            padding: 9px 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .mgr-item.selected {
-            border-color: var(--accent);
-            background: rgba(56, 189, 248, 0.08);
-        }
-        .mgr-checkbox {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--accent);
-            cursor: pointer;
-            flex-shrink: 0;
+            border-color: var(--green-border);
+            background: var(--green-bg);
         }
 
+        /* ===== TOAST ===== */
         #toast {
-            visibility: hidden;
-            min-width: 220px;
-            background-color: var(--btn-copy);
-            color: #fff;
-            text-align: center;
-            border-radius: 6px;
-            padding: 10px 16px;
             position: fixed;
-            z-index: 1000;
             left: 50%;
-            bottom: 24px;
-            transform: translateX(-50%);
-            font-size: 13px;
+            bottom: 22px;
+            transform: translateX(-50%) translateY(16px);
+            background: #065f46;
+            color: #ecfdf5;
+            border: 1px solid #10b981;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
             font-weight: 600;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            max-width: 90vw;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        #toast.show { visibility: visible; animation: fadeInOut 1.6s ease-in-out; }
-        @keyframes fadeInOut {
-            0% { opacity: 0; bottom: 14px; }
-            15% { opacity: 1; bottom: 24px; }
-            85% { opacity: 1; bottom: 24px; }
-            100% { opacity: 0; bottom: 14px; }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #toast.warn {
+            background: #78350f;
+            border-color: #f59e0b;
+            color: #fef3c7;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="header">
-        <h1>Tool So Sánh, Tìm Kiếm, Chia Phần & Quản Lý Acc</h1>
-        <p>Lọc trùng 2 file • Tìm nhanh • Chia lô Copy • Chỉnh sửa Xóa / Thêm Acc</p>
-    </div>
+    <!-- HEADER -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+            <div>
+                <h1>Find Name Acc</h1>
+                <p>Tìm nhanh • Tìm hàng loạt • Click TK/MK/CK tự copy</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="data-pill" id="dataPill">
+                <span class="dot"></span>
+                <span id="dataPillText">Chưa có acc nào</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="toggleDataBtn" onclick="toggleDataPanel()">📂 Ẩn/Hiện Dữ Liệu</button>
+            <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑 Xóa hết</button>
+        </div>
+    </header>
 
-    <!-- 1. NHẬP 2 NGUỒN -->
-    <div class="grid-inputs">
+    <!-- UNIFIED DATA INPUT PANEL -->
+    <section class="card" id="dataPanel">
+        <div class="card-head">
+            <div class="card-title">📥 Dữ Liệu Acc <span class="muted" id="dataSummaryText">(Kéo thả file .txt/.csv hoặc dán trực tiếp)</span></div>
+            <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" id="toggleSourceBBtn" onclick="toggleSourceB()">+ Thêm Nguồn B (Để so sánh)</button>
+            </div>
+        </div>
+        <div class="data-grid" id="dataGrid">
+            <div class="source-box" id="dropA">
+                <div class="source-head">
+                    <span class="source-label" style="color: var(--accent);">📁 Nguồn A <span class="muted" id="countA">(0)</span> <span class="muted" id="fileLabelA"></span></span>
+                    <div class="btn-row">
+                        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                            📂 Chọn file
+                            <input type="file" id="fileA" accept=".txt,.csv,.log">
+                        </label>
+                        <button class="btn btn-danger btn-sm" onclick="clearSource('A')">Xóa</button>
+                    </div>
+                </div>
+                <textarea id="textA" oninput="onDataInput('A')" placeholder="Dán danh sách acc tại đây (mỗi dòng 1 acc)...&#10;user1:pass1:_|WARNING:-DO-NOT-SHARE-...&#10;user2:pass2"></textarea>
+            </div>
+
+            <div class="source-box" id="dropB" style="display: none;">
+                <div class="source-head">
+                    <span class="source-label" style="color: var(--violet);">📁 Nguồn B <span class="muted" id="countB">(0)</span> <span class="muted" id="fileLabelB"></span></span>
+                    <div class="btn-row">
+                        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                            📂 Chọn file
+                            <input type="file" id="fileB" accept=".txt,.csv,.log">
+                        </label>
+                        <button class="btn btn-danger btn-sm" onclick="clearSource('B')">Xóa</button>
+                    </div>
+                </div>
+                <textarea id="textB" oninput="onDataInput('B')" placeholder="Dán danh sách acc thứ 2 (để so sánh lọc trùng hoặc tìm chung)..."></textarea>
+            </div>
+        </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="search" onclick="switchTab('search')">🔍 Tìm nhanh</button>
+        <button class="nav-tab" data-tab="bulk" onclick="switchTab('bulk')">📑 Tìm hàng loạt</button>
+        <button class="nav-tab" data-tab="compare" onclick="switchTab('compare')">⚖️ So sánh / Lọc trùng</button>
+        <button class="nav-tab" data-tab="chunk" onclick="switchTab('chunk')">📦 Chia phần</button>
+    </nav>
+
+    <!-- TAB 1: TÌM NHANH -->
+    <section class="tab-panel active" id="tab-search">
         <div class="card">
-            <h2>
-                <span>📁 NGUỒN A (File / List 1)</span>
-                <div class="header-actions">
-                    <span id="labelA" style="font-size: 12px; color: var(--accent);"></span>
-                    <button class="btn-clear" onclick="clearSource('textA', 'labelA', 'fileInputA')">🗑 Xóa A</button>
+            <div class="search-bar-row">
+                <div class="search-wrap">
+                    <span class="search-ico">🔍</span>
+                    <input type="text" id="searchInput" oninput="scheduleSearch()" placeholder="Nhập tên acc (TK), mật khẩu (MK) hoặc 1 đoạn cookie (CK)...">
+                    <button class="search-x" id="searchClearBtn" onclick="clearSingleSearch()">✕</button>
                 </div>
-            </h2>
-            <div class="drop-zone" id="dropA">
-                <p>Kéo thả File 1 (.txt) vào đây</p>
-                <label class="btn-select">
-                    📂 Chọn File 1
-                    <input type="file" id="fileInputA" accept=".txt,.csv,.log">
-                </label>
-            </div>
-            <textarea id="textA" oninput="onSourceChanged()" placeholder="Dán danh sách acc File 1 tại đây...&#10;acc1:mk1:_|WARNING:...&#10;acc2:mk2"></textarea>
-        </div>
-
-        <div class="card">
-            <h2>
-                <span>📁 NGUỒN B (File / List 2)</span>
-                <div class="header-actions">
-                    <span id="labelB" style="font-size: 12px; color: var(--accent);"></span>
-                    <button class="btn-clear" onclick="clearSource('textB', 'labelB', 'fileInputB')">🗑 Xóa B</button>
-                </div>
-            </h2>
-            <div class="drop-zone" id="dropB">
-                <p>Kéo thả File 2 (.txt) vào đây</p>
-                <label class="btn-select">
-                    📂 Chọn File 2
-                    <input type="file" id="fileInputB" accept=".txt,.csv,.log">
-                </label>
-            </div>
-            <textarea id="textB" oninput="onSourceChanged()" placeholder="Dán danh sách acc File 2 tại đây...&#10;acc1:mk1:_|WARNING:...&#10;acc3:mk3"></textarea>
-        </div>
-    </div>
-
-    <!-- CÀI ĐẶT CHUNG -->
-    <div class="settings-bar">
-        <div class="setting-item">
-            <label>Định dạng xuất:</label>
-            <select id="formatMode" onchange="onFormatChanged()">
-                <option value="user_pass">🔑 Chỉ lấy TK:MK (acc1:mk1 - Bỏ Cookie)</option>
-                <option value="full_data">1. Toàn bộ dòng gốc (TK:MK:CK)</option>
-                <option value="quoted">2. Định dạng Python: "username",</option>
-                <option value="raw_user">3. Chỉ lấy Username trần</option>
-            </select>
-        </div>
-        <div class="setting-item">
-            <label>Tên file tải về:</label>
-            <input type="text" id="customFileName" value="acc_loc" placeholder="Nhập tên file...">
-        </div>
-    </div>
-
-    <div class="action-buttons">
-        <button class="btn-run" onclick="processCompare()">🚀 SO SÁNH & TÁCH ACC</button>
-        <button class="btn-reset-all" onclick="resetAll()">🔄 LÀM MỚI TẤT CẢ</button>
-    </div>
-
-    <!-- KẾT QUẢ SO SÁNH -->
-    <div class="card" id="resultCard" style="display: none;">
-        <h2>KẾT QUẢ PHÂN TÍCH SO SÁNH</h2>
-
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div>Tổng Acc Nguồn A</div>
-                <div class="num" id="statTotalA">0</div>
-            </div>
-            <div class="stat-card">
-                <div>Tổng Acc Nguồn B</div>
-                <div class="num" id="statTotalB">0</div>
-            </div>
-            <div class="stat-card">
-                <div>Acc Bị Trùng (A ∩ B)</div>
-                <div class="num c-matched" id="statMatched">0</div>
-            </div>
-            <div class="stat-card">
-                <div>Tổng Không Trùng (A + B)</div>
-                <div class="num c-unique-all" id="statUniqueAll">0</div>
-            </div>
-            <div class="stat-card">
-                <div>Chỉ có ở A</div>
-                <div class="num c-unique-a" id="statUniqueA">0</div>
-            </div>
-            <div class="stat-card">
-                <div>Chỉ có ở B</div>
-                <div class="num c-unique-b" id="statUniqueB">0</div>
-            </div>
-        </div>
-
-        <div class="output-grid">
-            <div class="output-box">
-                <div class="box-header">
-                    <span class="box-title c-matched">⚠️ ACC TRÙNG (CẢ 2 NGUỒN ĐỀU CÓ)</span>
-                    <div class="box-actions">
-                        <button class="btn-action btn-copy" onclick="copyBox('outMatched')">📋 COPY</button>
-                        <button class="btn-action btn-download" onclick="downloadBox('outMatched', '_TRUNG')">💾 TẢI</button>
-                    </div>
-                </div>
-                <textarea id="outMatched" readonly></textarea>
-            </div>
-
-            <div class="output-box">
-                <div class="box-header">
-                    <span class="box-title c-unique-all">✨ TẤT CẢ ACC KHÔNG TRÙNG (A + B)</span>
-                    <div class="box-actions">
-                        <button class="btn-action btn-copy" onclick="copyBox('outUniqueAll')">📋 COPY</button>
-                        <button class="btn-action btn-download" onclick="downloadBox('outUniqueAll', '_TAT_CA_KHONG_TRUNG')">💾 TẢI</button>
-                    </div>
-                </div>
-                <textarea id="outUniqueAll" readonly></textarea>
-            </div>
-
-            <div class="output-box">
-                <div class="box-header">
-                    <span class="box-title c-unique-a">🔹 KHÔNG TRÙNG (CHỈ CÓ Ở A)</span>
-                    <div class="box-actions">
-                        <button class="btn-action btn-copy" onclick="copyBox('outUniqueA')">📋 COPY</button>
-                        <button class="btn-action btn-download" onclick="downloadBox('outUniqueA', '_CHI_CO_O_A')">💾 TẢI</button>
-                    </div>
-                </div>
-                <textarea id="outUniqueA" readonly></textarea>
-            </div>
-
-            <div class="output-box">
-                <div class="box-header">
-                    <span class="box-title c-unique-b">🔸 KHÔNG TRÙNG (CHỈ CÓ Ở B)</span>
-                    <div class="box-actions">
-                        <button class="btn-action btn-copy" onclick="copyBox('outUniqueB')">📋 COPY</button>
-                        <button class="btn-action btn-download" onclick="downloadBox('outUniqueB', '_CHI_CO_O_B')">💾 TẢI</button>
-                    </div>
-                </div>
-                <textarea id="outUniqueB" readonly></textarea>
-            </div>
-        </div>
-    </div>
-
-    <!-- 2. CHỨC NĂNG TÌM KIẾM NHANH (TÊN ACC / MK / COOKIE) -->
-    <div class="card">
-        <h2>
-            <span>🔍 TÌM KIẾM ACC NHANH (Theo Tên, Ký tự gần giống, Mật khẩu hoặc Cookie)</span>
-        </h2>
-
-        <div class="search-controls">
-            <div class="search-input-wrap">
-                <input type="text" id="searchInput" oninput="scheduleSearch()" placeholder="Nhập tên acc, mật khẩu hoặc 1 đoạn cookie để tìm ngay...">
-                <button class="search-clear-x" id="btnClearSearch" onclick="clearSearch()">✕</button>
-            </div>
-            <select id="searchScope" onchange="runLiveSearch()">
-                <option value="all">Tìm ở cả A + B + File Chia Phần</option>
-                <option value="A">Chỉ tìm trong Nguồn A</option>
-                <option value="B">Chỉ tìm trong Nguồn B</option>
-                <option value="custom">Chỉ tìm trong File tự chọn</option>
-            </select>
-            <select id="searchMatchMode" onchange="runLiveSearch()">
-                <option value="exact_sub" selected>Khớp chính xác chuỗi ký tự (Mặc định)</option>
-                <option value="smart">Khớp gần giống (ký tự rời rạc)</option>
-            </select>
-        </div>
-
-        <div class="search-meta">
-            <span id="searchStatus">Nhập từ khóa để tự động lọc và hiển thị tài khoản...</span>
-            <div class="box-actions" id="searchActions" style="display: none;">
-                <button class="btn-action btn-copy" onclick="copySearchResults()">📋 COPY KẾT QUẢ TÌM</button>
-                <button class="btn-action btn-download" onclick="downloadSearchResults()">💾 TẢI KẾT QUẢ</button>
-            </div>
-        </div>
-
-        <div class="search-results" id="searchResultsBox" style="display: none;"></div>
-    </div>
-
-    <!-- 3. CHỨC NĂNG CHIA PHẦN & COPY THEO SỐ LƯỢNG TỪ FILE TỰ CHỌN -->
-    <div class="card">
-        <h2>
-            <span>📦 CHIA PHẦN & COPY ACC THEO SỐ LƯỢNG</span>
-            <span id="chunkTotalInfo" style="font-size: 12px; color: var(--accent);">Chưa có dữ liệu</span>
-        </h2>
-
-        <div class="chunk-controls">
-            <div class="chunk-field">
-                <label>1. CHỌN NGUỒN / FILE ĐỂ CHIA PHẦN</label>
-                <select id="chunkSourceSelect" onchange="onChunkSourceChange()">
-                    <option value="custom">📂 File tự chọn riêng (Nạp ở dưới)</option>
-                    <option value="A">📁 Nguồn A (File / List 1)</option>
-                    <option value="B">📁 Nguồn B (File / List 2)</option>
-                    <option value="matched">⚠️ Kết quả: Acc Trùng (A ∩ B)</option>
-                    <option value="uniqueAll">✨ Kết quả: Tất cả Không Trùng (A + B)</option>
-                    <option value="uniqueA">🔹 Kết quả: Chỉ có ở A</option>
-                    <option value="uniqueB">🔸 Kết quả: Chỉ có ở B</option>
+                <select id="searchField" onchange="runSingleSearch()">
+                    <option value="all">Tìm: TK / MK / CK</option>
+                    <option value="tk">Chỉ tìm TK</option>
+                    <option value="mk">Chỉ tìm MK</option>
+                    <option value="ck">Chỉ tìm CK</option>
+                </select>
+                <select id="searchMode" onchange="runSingleSearch()">
+                    <option value="contains">Chứa chuỗi</option>
+                    <option value="exact">Khớp chính xác</option>
+                    <option value="fuzzy">Gần giống</option>
+                </select>
+                <select id="searchScope" onchange="runSingleSearch()">
+                    <option value="all">Tất cả nguồn</option>
+                    <option value="A">Chỉ Nguồn A</option>
+                    <option value="B">Chỉ Nguồn B</option>
                 </select>
             </div>
 
-            <div class="chunk-field">
-                <label>2. SỐ LƯỢNG ACC MỖI PHẦN</label>
-                <input type="number" id="chunkSizeInput" value="10" min="1" max="10000" oninput="buildChunks()">
-                <div class="quick-sizes">
-                    <button class="btn-chip" onclick="setChunkSize(5)">5</button>
-                    <button class="btn-chip" onclick="setChunkSize(10)">10</button>
-                    <button class="btn-chip" onclick="setChunkSize(20)">20</button>
-                    <button class="btn-chip" onclick="setChunkSize(50)">50</button>
-                    <button class="btn-chip" onclick="setChunkSize(100)">100</button>
+            <div class="tip-bar">
+                <span>💡 Mẹo: <b>Bấm trực tiếp vào ô TK, MK hoặc CK</b> để tự động copy riêng phần đó!</span>
+                <div class="btn-row">
+                    <span class="muted">Định dạng xuất:</span>
+                    <select id="searchExportFmt" style="padding: 4px 8px; font-size: 12px;">
+                        <option value="full">TK:MK:CK (Gốc)</option>
+                        <option value="user_pass">TK:MK</option>
+                        <option value="tk">Chỉ TK</option>
+                    </select>
                 </div>
             </div>
 
-            <div class="chunk-field">
-                <label>3. ĐỊNH DẠNG KHI COPY PHẦN</label>
-                <select id="chunkFormatMode" onchange="buildChunks()">
-                    <option value="full_data">Toàn bộ dòng gốc (TK:MK:CK)</option>
-                    <option value="user_pass">Chỉ lấy TK:MK (Bỏ Cookie)</option>
-                    <option value="quoted">Định dạng Python: "username",</option>
-                    <option value="raw_user">Chỉ lấy Username trần</option>
-                </select>
+            <div class="meta-bar">
+                <span id="searchStatus">Nhập từ khóa để tìm kiếm ngay...</span>
+                <div class="btn-row" id="searchBulkBtns" style="display: none;">
+                    <button class="btn btn-green btn-sm" onclick="copyList(lastSingleMatches, 'searchExportFmt', 'tìm thấy')">📋 Copy tất cả</button>
+                    <button class="btn btn-violet btn-sm" onclick="downloadList(lastSingleMatches, 'searchExportFmt', '_tim_kiem')">💾 Tải .txt</button>
+                </div>
+            </div>
+
+            <div class="results-list" id="searchResults">
+                <div class="empty-state">
+                    <div class="big-ico">🔎</div>
+                    Nạp danh sách acc ở trên rồi gõ TK, MK hoặc đoạn CK để tìm nhanh.
+                </div>
             </div>
         </div>
+    </section>
 
-        <div class="chunk-custom-upload" id="chunkCustomUploadBox">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <label class="btn-select" style="background: var(--accent); color: #0f172a; font-weight: 700;">
-                    📂 Chọn File Tự Chọn (.txt)
-                    <input type="file" id="chunkCustomFileInput" accept=".txt,.csv,.log">
-                </label>
-                <span id="chunkCustomFileName" style="font-size: 12.5px; color: var(--text-muted);">Chưa chọn file nào</span>
-            </div>
-            <button class="btn-clear" id="btnClearChunkFile" style="display: none;" onclick="clearChunkCustomFile()">🗑 Xóa file này</button>
-        </div>
-
-        <div class="chunk-next-bar" id="chunkNextBar" style="display: none;">
-            <div style="font-size: 13px;">
-                Tiến độ: <b id="chunkProgressText" style="color: #34d399;">0 / 0 phần đã copy</b>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button class="btn-copy-next" id="btnCopyNextChunk" onclick="copyNextChunk()">⚡ COPY PHẦN TIẾP THEO</button>
-                <button class="btn-action btn-secondary" onclick="resetCopiedChunks()">↺ Reset đánh dấu</button>
-            </div>
-        </div>
-
-        <div class="chunks-grid" id="chunksGrid"></div>
-
-        <div id="chunkPreviewWrap" style="display: none;">
-            <div class="box-header" style="margin-bottom: 6px;">
-                <span class="box-title" id="chunkPreviewTitle" style="color: var(--accent);">👁 Xem trước phần</span>
-                <button class="btn-action btn-secondary" onclick="document.getElementById('chunkPreviewWrap').style.display='none'">Đóng</button>
-            </div>
-            <textarea id="chunkPreviewText" readonly style="height: 150px; color: #38df8b;"></textarea>
-        </div>
-    </div>
-
-    <!-- 4. MỤC RIÊNG: DÁN ACC, TÌM KIẾM, CHỌN XÓA / THÊM ACC & XUẤT -->
-    <div class="card" style="border-color: rgba(56, 189, 248, 0.5);">
-        <h2>
-            <span>🛠️ QUẢN LÝ & CHỈNH SỬA DANH SÁCH ACC (Tìm • Xóa • Thêm • Xuất)</span>
-            <div class="header-actions">
-                <span id="mgrHeaderStats" style="font-size: 12px; color: var(--accent);">Còn: 0 | Đã xóa: 0</span>
-                <button class="btn-clear" onclick="mgrResetAll()">🗑 Xóa sạch mục này</button>
-            </div>
-        </h2>
-
-        <!-- Bước 4.1: Dán hoặc nạp file acc ban đầu + Thêm acc mới -->
-        <div class="grid-inputs">
-            <div class="mgr-panel">
-                <div class="box-header">
-                    <span class="box-title" style="color: var(--accent);">1. DÁN HOẶC NẠP DANH SÁCH ACC GỐC</span>
-                    <label class="btn-select" style="padding: 4px 10px;">
-                        📂 Chọn File (.txt)
-                        <input type="file" id="mgrFileInput" accept=".txt,.csv,.log">
+    <!-- TAB 2: TÌM HÀNG LOẠT -->
+    <section class="tab-panel" id="tab-bulk">
+        <div class="card">
+            <div class="card-head">
+                <div class="card-title">📑 Tìm Kiếm Hàng Loạt (Theo TK, MK hoặc CK)</div>
+                <div class="btn-row">
+                    <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                        📂 Nạp file từ khóa
+                        <input type="file" id="bulkQueryFile" accept=".txt,.csv,.log">
                     </label>
-                </div>
-                <textarea id="mgrRawInput" style="height: 120px;" placeholder="Dán danh sách acc cần chỉnh sửa vào đây...&#10;acc1:mk1:_|WARNING:...&#10;acc2:mk2"></textarea>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button class="btn-action btn-accent" style="flex: 1; padding: 9px;" onclick="mgrLoadFromInput()">📥 NẠP VÀO DANH SÁCH</button>
-                    <button class="btn-action btn-secondary" style="padding: 9px;" onclick="document.getElementById('mgrRawInput').value=''">Xóa ô dán</button>
+                    <button class="btn btn-danger btn-sm" onclick="clearBulkSearch()">Xóa ô tìm</button>
                 </div>
             </div>
 
-            <div class="mgr-panel">
-                <div class="box-header">
-                    <span class="box-title" style="color: #34d399;">2. THÊM ACC MỚI VÀO DANH SÁCH</span>
-                </div>
-                <textarea id="mgrAddInput" style="height: 120px;" placeholder="Dán 1 hoặc nhiều acc muốn thêm mới vào đây...&#10;acc_moi_1:mk1&#10;acc_moi_2:mk2:cookie..."></textarea>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button class="btn-action btn-copy" style="flex: 1; padding: 9px;" onclick="mgrAddNewAccounts()">➕ THÊM ACC MỚI</button>
-                    <button class="btn-action btn-secondary" style="padding: 9px;" onclick="document.getElementById('mgrAddInput').value=''">Xóa ô thêm</button>
-                </div>
-            </div>
-        </div>
+            <textarea id="bulkQueryInput" style="height: 140px;" placeholder="Dán danh sách cần tìm — mỗi dòng 1 từ khóa (có thể là TK, MK, đoạn CK hoặc dòng TK:MK)...&#10;user1&#10;matkhau123&#10;_|WARNING:-DO-NOT-SHARE..."></textarea>
 
-        <!-- Bước 4.2: Tìm kiếm, chọn xóa / khôi phục -->
-        <div class="mgr-panel">
-            <div class="mgr-tabs">
-                <button class="mgr-tab-btn active-ok" id="mgrTabActive" onclick="mgrSwitchTab('active')">✅ Chưa bị xóa (<span id="mgrTabActiveCount">0</span>)</button>
-                <button class="mgr-tab-btn" id="mgrTabDeleted" onclick="mgrSwitchTab('deleted')">🗑 Đã bị xóa (<span id="mgrTabDeletedCount">0</span>)</button>
-            </div>
-
-            <div class="search-controls">
-                <div class="search-input-wrap">
-                    <input type="text" id="mgrSearchInput" oninput="mgrRenderList()" placeholder="Tìm acc để xóa / khôi phục (theo tên, mật khẩu, cookie, ký tự gần giống)...">
-                    <button class="search-clear-x" id="btnClearMgrSearch" onclick="mgrClearSearch()">✕</button>
-                </div>
-                <select id="mgrSearchMode" onchange="mgrRenderList()">
-                    <option value="exact_sub" selected>Khớp chính xác chuỗi ký tự (Mặc định)</option>
-                    <option value="smart">Khớp gần giống (ký tự rời rạc)</option>
+            <div class="bulk-options">
+                <select id="bulkField">
+                    <option value="all">Tìm trong: TK / MK / CK</option>
+                    <option value="tk">Chỉ tìm trong TK</option>
+                    <option value="mk">Chỉ tìm trong MK</option>
+                    <option value="ck">Chỉ tìm trong CK</option>
                 </select>
-                <select id="mgrFormatMode" onchange="mgrUpdateOutputs()">
-                    <option value="full_data">Xuất: Dòng gốc (TK:MK:CK)</option>
-                    <option value="user_pass">Xuất: Chỉ TK:MK (Bỏ Cookie)</option>
-                    <option value="quoted">Xuất: "username",</option>
-                    <option value="raw_user">Xuất: Username trần</option>
+                <select id="bulkMode">
+                    <option value="contains">Khớp chứa chuỗi</option>
+                    <option value="exact">Khớp chính xác giá trị</option>
                 </select>
-            </div>
-
-            <div class="mgr-bulk-bar" id="mgrBulkBar" style="display: none;">
-                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                    <input type="checkbox" class="mgr-checkbox" id="mgrSelectAllChk" onchange="mgrToggleSelectAllVisible(this.checked)">
-                    <span id="mgrVisibleInfo">Hiển thị 0 acc (Đã chọn: 0)</span>
+                <select id="bulkScope">
+                    <option value="all">Tất cả nguồn</option>
+                    <option value="A">Chỉ Nguồn A</option>
+                    <option value="B">Chỉ Nguồn B</option>
+                </select>
+                <label class="check-pill">
+                    <input type="checkbox" id="bulkExtractTk" checked>
+                    Tự tách TK nếu dán TK:MK
                 </label>
-                <div class="box-actions" id="mgrBulkActions"></div>
-            </div>
-
-            <div class="search-results" id="mgrListBox" style="max-height: 300px;">
-                <div style="font-size: 12.5px; color: var(--text-muted); padding: 6px;">Chưa có acc nào. Hãy dán acc ở ô trên rồi bấm "📥 NẠP VÀO DANH SÁCH".</div>
-            </div>
-        </div>
-
-        <!-- Bước 4.3: 2 khung xuất kết quả (Chưa bị xóa & Đã bị xóa) -->
-        <div class="output-grid">
-            <div class="output-box">
-                <div class="box-header">
-                    <span class="box-title c-unique-all">✅ ACC CHƯA BỊ XÓA (<span id="mgrOutActiveCount">0</span>)</span>
-                    <div class="box-actions">
-                        <button class="btn-action btn-copy" onclick="copyBox('mgrOutActive')">📋 COPY</button>
-                        <button class="btn-action btn-download" onclick="downloadBox('mgrOutActive', '_CHUA_XOA')">💾 TẠO FILE TXT</button>
-                    </div>
-                </div>
-                <textarea id="mgrOutActive" readonly placeholder="Danh sách acc còn lại sau khi chỉnh sửa..."></textarea>
-            </div>
-
-            <div class="output-box">
-                <div class="box-header">
-                    <span class="box-title c-danger">🗑 ACC ĐÃ BỊ XÓA (<span id="mgrOutDeletedCount">0</span>)</span>
-                    <div class="box-actions">
-                        <button class="btn-action btn-copy" onclick="copyBox('mgrOutDeleted')">📋 COPY</button>
-                        <button class="btn-action btn-download" onclick="downloadBox('mgrOutDeleted', '_DA_XOA')">💾 TẠO FILE TXT</button>
-                    </div>
-                </div>
-                <textarea id="mgrOutDeleted" readonly style="color: #fca5a5;" placeholder="Danh sách acc bạn đã chọn xóa..."></textarea>
+                <label class="check-pill">
+                    <input type="checkbox" id="bulkDedup" checked>
+                    Loại acc trùng lặp
+                </label>
+                <button class="btn btn-primary" onclick="runBulkSearch()" style="margin-left: auto;">🚀 TÌM HÀNG LOẠT</button>
             </div>
         </div>
-    </div>
+
+        <div class="card" id="bulkResultCard" style="display: none;">
+            <div class="stats-row">
+                <div class="stat-box">
+                    <span class="s-label">Tổng từ khóa</span>
+                    <span class="s-val" id="bulkStatQueries">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="s-label">Từ khóa khớp</span>
+                    <span class="s-val" style="color: #34d399;" id="bulkStatHit">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="s-label">Acc tìm thấy</span>
+                    <span class="s-val" style="color: var(--accent);" id="bulkStatAccs">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="s-label">Không tìm thấy</span>
+                    <span class="s-val" style="color: var(--red);" id="bulkStatMiss">0</span>
+                </div>
+            </div>
+
+            <div class="card-head">
+                <div class="sub-tabs" style="border:none; padding:0;">
+                    <button class="sub-tab active-green" id="bulkSubFound" onclick="switchBulkSub('found')">✅ Tìm thấy (<span id="bulkSubFoundCount">0</span>)</button>
+                    <button class="sub-tab" id="bulkSubMiss" onclick="switchBulkSub('miss')">❌ Không thấy (<span id="bulkSubMissCount">0</span>)</button>
+                </div>
+                <div class="btn-row" id="bulkFoundActions">
+                    <select id="bulkExportFmt" style="padding: 5px 8px; font-size: 12px;">
+                        <option value="full">TK:MK:CK (Gốc)</option>
+                        <option value="user_pass">TK:MK</option>
+                        <option value="tk">Chỉ TK</option>
+                    </select>
+                    <button class="btn btn-green btn-sm" onclick="copyList(lastBulkFound, 'bulkExportFmt', 'tìm hàng loạt')">📋 Copy tất cả</button>
+                    <button class="btn btn-violet btn-sm" onclick="downloadList(lastBulkFound, 'bulkExportFmt', '_hang_loat')">💾 Tải .txt</button>
+                </div>
+                <div class="btn-row" id="bulkMissActions" style="display:none;">
+                    <button class="btn btn-danger btn-sm" onclick="copyText(lastBulkMiss.join('\n'), `Đã copy ${lastBulkMiss.length} từ khóa không thấy`)">📋 Copy DS không thấy</button>
+                </div>
+            </div>
+
+            <div id="bulkFoundPane" class="results-list"></div>
+            <div id="bulkMissPane" style="display: none;"></div>
+        </div>
+    </section>
+
+    <!-- TAB 3: SO SÁNH / LỌC TRÙNG -->
+    <section class="tab-panel" id="tab-compare">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <div class="card-title">⚖️ So Sánh & Lọc Trùng (Nguồn A ↔ Nguồn B)</div>
+                    <p class="muted">So sánh theo Username (TK), không phân biệt chữ hoa/thường.</p>
+                </div>
+                <div class="btn-row">
+                    <select id="compareFmt" onchange="renderCompareOutput()">
+                        <option value="full">Xuất: TK:MK:CK (Gốc)</option>
+                        <option value="user_pass">Xuất: TK:MK</option>
+                        <option value="tk">Xuất: Chỉ TK</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="runCompare()">🚀 SO SÁNH NGAY</button>
+                </div>
+            </div>
+
+            <div id="compareResultWrap" style="display: none; flex-direction: column; gap: 12px;">
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <span class="s-label">Trùng (A ∩ B)</span>
+                        <span class="s-val" style="color: var(--amber);" id="cmpMatched">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="s-label">Không trùng (A+B)</span>
+                        <span class="s-val" style="color: #34d399;" id="cmpUniqueAll">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="s-label">Chỉ có ở A</span>
+                        <span class="s-val" style="color: var(--accent);" id="cmpUniqueA">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="s-label">Chỉ có ở B</span>
+                        <span class="s-val" style="color: var(--violet);" id="cmpUniqueB">0</span>
+                    </div>
+                </div>
+
+                <div class="card-head">
+                    <div class="sub-tabs" style="border:none; padding:0;">
+                        <button class="sub-tab active-accent" data-cmp="matched" onclick="selectCompareTab('matched')">⚠️ Trùng (<span id="cmpTabMatched">0</span>)</button>
+                        <button class="sub-tab" data-cmp="uniqueAll" onclick="selectCompareTab('uniqueAll')">✨ Không trùng A+B (<span id="cmpTabUniqueAll">0</span>)</button>
+                        <button class="sub-tab" data-cmp="uniqueA" onclick="selectCompareTab('uniqueA')">🔹 Chỉ ở A (<span id="cmpTabUniqueA">0</span>)</button>
+                        <button class="sub-tab" data-cmp="uniqueB" onclick="selectCompareTab('uniqueB')">🔸 Chỉ ở B (<span id="cmpTabUniqueB">0</span>)</button>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-green btn-sm" onclick="copyCurrentCompare()">📋 Copy</button>
+                        <button class="btn btn-violet btn-sm" onclick="downloadCurrentCompare()">💾 Tải .txt</button>
+                    </div>
+                </div>
+
+                <textarea id="compareOutput" readonly style="height: 240px; color: #34d399;"></textarea>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: CHIA PHẦN -->
+    <section class="tab-panel" id="tab-chunk">
+        <div class="card">
+            <div class="card-head">
+                <div class="card-title">📦 Chia Phần & Copy Theo Lô</div>
+                <span class="muted" id="chunkSummary">Chưa có dữ liệu</span>
+            </div>
+
+            <div class="chunk-controls">
+                <div class="field-col">
+                    <label>Nguồn dữ liệu</label>
+                    <select id="chunkSource" onchange="buildChunks()">
+                        <option value="A">📁 Nguồn A</option>
+                        <option value="B">📁 Nguồn B</option>
+                        <option value="all">📁 Gộp A + B</option>
+                        <option value="matched">⚠️ Kết quả: Acc Trùng</option>
+                        <option value="uniqueAll">✨ Kết quả: Không Trùng A+B</option>
+                        <option value="uniqueA">🔹 Kết quả: Chỉ ở A</option>
+                        <option value="uniqueB">🔸 Kết quả: Chỉ ở B</option>
+                    </select>
+                </div>
+                <div class="field-col">
+                    <label>Số acc mỗi phần</label>
+                    <input type="number" id="chunkSize" value="10" min="1" max="10000" oninput="buildChunks()">
+                    <div class="chip-row">
+                        <button class="chip-btn" onclick="setChunkSize(5)">5</button>
+                        <button class="chip-btn" onclick="setChunkSize(10)">10</button>
+                        <button class="chip-btn" onclick="setChunkSize(20)">20</button>
+                        <button class="chip-btn" onclick="setChunkSize(50)">50</button>
+                        <button class="chip-btn" onclick="setChunkSize(100)">100</button>
+                    </div>
+                </div>
+                <div class="field-col">
+                    <label>Định dạng copy</label>
+                    <select id="chunkFmt" onchange="buildChunks()">
+                        <option value="full">TK:MK:CK (Gốc)</option>
+                        <option value="user_pass">TK:MK</option>
+                        <option value="tk">Chỉ TK</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="chunk-progress-bar" id="chunkProgressBar" style="display: none;">
+                <span style="font-size: 13px; font-weight: 600;">Tiến độ: <span id="chunkProgressText" style="color: #34d399;">0 / 0</span> phần đã copy</span>
+                <div class="btn-row">
+                    <button class="btn btn-green btn-sm" id="btnCopyNextChunk" onclick="copyNextChunk()">⚡ Copy phần tiếp theo</button>
+                    <button class="btn btn-ghost btn-sm" onclick="resetChunkMarks()">↺ Reset</button>
+                </div>
+            </div>
+
+            <div class="chunks-grid" id="chunksGrid"></div>
+        </div>
+    </section>
 </div>
 
 <div id="toast">Thông báo</div>
 
 <script>
-    // Lưu kết quả so sánh gần nhất để dùng lại cho Chia phần
-    let lastCompare = {
-        matched: [],
-        uniqueAll: [],
-        uniqueA: [],
-        uniqueB: []
-    };
+    // ===== STATE =====
+    let listA = [];
+    let listB = [];
+    let sourceBVisible = false;
+    let compareData = { matched: [], uniqueAll: [], uniqueA: [], uniqueB: [] };
+    let currentCompareKey = 'matched';
 
-    // Lưu dữ liệu file tự chọn cho phần Chia lô Copy
-    let chunkCustomRawText = '';
-    let chunkCustomFileLabel = '';
+    let lastSingleMatches = [];
+    let singleSearchTimer = null;
+
+    let lastBulkFound = [];
+    let lastBulkMiss = [];
+
     let currentChunks = [];
-    let copiedChunkIndices = new Set();
-    let lastSearchMatches = [];
-    let searchTimer = null;
+    let copiedChunks = new Set();
 
-    // Lưu dữ liệu cho Mục 4: Quản lý Xóa / Thêm Acc
-    let mgrItems = []; // { id, user, fullData, deleted }
-    let mgrNextId = 1;
-    let mgrCurrentTab = 'active'; // 'active' | 'deleted'
-    let mgrSelectedIds = new Set();
+    const MAX_RENDER = 180;
 
-    setupUpload('dropA', 'fileInputA', 'textA', 'labelA');
-    setupUpload('dropB', 'fileInputB', 'textB', 'labelB');
+    // ===== PARSING =====
+    function parseAccountLine(rawLine, source, idx) {
+        let text = rawLine.trim().replace(/^\uFEFF/, '');
+        if (!text) return null;
+        const cleaned = text.replace(/^["']|["'],?$/g, '');
 
-    // Upload file riêng cho mục Chia Phần
-    document.getElementById('chunkCustomFileInput').addEventListener('change', (e) => {
-        if (e.target.files.length > 0) {
-            const file = e.target.files[0];
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                chunkCustomRawText = ev.target.result;
-                chunkCustomFileLabel = file.name;
-                document.getElementById('chunkCustomFileName').textContent = `📄 ${file.name}`;
-                document.getElementById('chunkCustomFileName').style.color = '#38bdf8';
-                document.getElementById('btnClearChunkFile').style.display = 'inline-block';
-                copiedChunkIndices.clear();
-                buildChunks();
-                if (document.getElementById('searchInput').value.trim()) runLiveSearch();
-                showToast(`Đã nạp file: ${file.name}`);
-            };
-            reader.readAsText(file);
+        let tk = '', mk = '', ck = '';
+
+        // Ưu tiên tách Roblox cookie dạng :_|WARNING hoặc |WARNING
+        const warnMatch = cleaned.match(/(:|\|)(\_\|WARNING[\s\S]*)/i);
+        if (warnMatch) {
+            const cutIdx = cleaned.indexOf(warnMatch[0]);
+            const before = cleaned.substring(0, cutIdx);
+            ck = warnMatch[2].trim();
+            const sep = before.includes(':') ? ':' : (before.includes('/') ? '/' : null);
+            if (sep) {
+                const pos = before.indexOf(sep);
+                tk = before.substring(0, pos).trim();
+                mk = before.substring(pos + 1).trim();
+            } else {
+                tk = before.trim();
+            }
+        } else if (cleaned.includes(':')) {
+            const p1 = cleaned.indexOf(':');
+            tk = cleaned.substring(0, p1).trim();
+            const rest = cleaned.substring(p1 + 1);
+            const p2 = rest.indexOf(':');
+            if (p2 !== -1) {
+                mk = rest.substring(0, p2).trim();
+                ck = rest.substring(p2 + 1).trim();
+            } else {
+                mk = rest.trim();
+            }
+        } else if (cleaned.includes('/')) {
+            const p1 = cleaned.indexOf('/');
+            tk = cleaned.substring(0, p1).trim();
+            const rest = cleaned.substring(p1 + 1);
+            const p2 = rest.indexOf('/');
+            if (p2 !== -1) {
+                mk = rest.substring(0, p2).trim();
+                ck = rest.substring(p2 + 1).trim();
+            } else {
+                mk = rest.trim();
+            }
+        } else {
+            tk = cleaned;
         }
-        e.target.value = '';
-    });
 
-    // Upload file cho Mục 4 (Quản lý Xóa/Thêm)
-    document.getElementById('mgrFileInput').addEventListener('change', (e) => {
-        if (e.target.files.length > 0) {
-            const file = e.target.files[0];
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                document.getElementById('mgrRawInput').value = ev.target.result;
-                mgrLoadFromInput();
-                showToast(`Đã nạp file ${file.name} vào mục Quản lý!`);
-            };
-            reader.readAsText(file);
-        }
-        e.target.value = '';
-    });
-
-    function clearChunkCustomFile() {
-        chunkCustomRawText = '';
-        chunkCustomFileLabel = '';
-        document.getElementById('chunkCustomFileName').textContent = 'Chưa chọn file nào';
-        document.getElementById('chunkCustomFileName').style.color = 'var(--text-muted)';
-        document.getElementById('btnClearChunkFile').style.display = 'none';
-        copiedChunkIndices.clear();
-        buildChunks();
-        if (document.getElementById('searchInput').value.trim()) runLiveSearch();
-        showToast('Đã xóa file chia phần!');
+        const userPass = mk ? `${tk}:${mk}` : tk;
+        return {
+            id: `${source}_${idx}`,
+            source,
+            tk,
+            mk,
+            ck,
+            userPass,
+            full: text,
+            tkL: tk.toLowerCase(),
+            mkL: mk.toLowerCase(),
+            ckL: ck.toLowerCase(),
+            fullL: text.toLowerCase()
+        };
     }
 
-    function setupUpload(dropId, inputId, textId, labelId) {
+    function parseSourceText(rawText, source) {
+        const out = [];
+        const lines = rawText.split(/\r?\n/);
+        for (let i = 0; i < lines.length; i++) {
+            const item = parseAccountLine(lines[i], source, i);
+            if (item) out.push(item);
+        }
+        return out;
+    }
+
+    function formatItem(item, fmt) {
+        if (fmt === 'user_pass') return item.userPass;
+        if (fmt === 'tk') return item.tk;
+        return item.full;
+    }
+
+    // ===== DATA PANEL =====
+    function setupDrop(dropId, inputId, src) {
         const drop = document.getElementById(dropId);
         const input = document.getElementById(inputId);
-        const textarea = document.getElementById(textId);
-        const label = document.getElementById(labelId);
 
-        ['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add('dragover'); }));
-        ['dragleave', 'drop'].forEach(n => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove('dragover'); }));
-
-        drop.addEventListener('drop', (e) => {
-            if (e.dataTransfer.files.length > 0) readFile(e.dataTransfer.files[0], textarea, label);
+        ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => {
+            e.preventDefault();
+            drop.classList.add('dragover');
+        }));
+        ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
+            e.preventDefault();
+            drop.classList.remove('dragover');
+        }));
+        drop.addEventListener('drop', e => {
+            if (e.dataTransfer.files.length) loadFileIntoSource(e.dataTransfer.files[0], src);
         });
-        input.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) readFile(e.target.files[0], textarea, label);
+        input.addEventListener('change', e => {
+            if (e.target.files.length) loadFileIntoSource(e.target.files[0], src);
             input.value = '';
         });
     }
 
-    function readFile(file, textarea, label) {
+    function loadFileIntoSource(file, src) {
         const reader = new FileReader();
-        reader.onload = (e) => {
-            textarea.value = e.target.result;
-            label.textContent = `[File: ${file.name}]`;
-            onSourceChanged();
-            showToast(`Đã nạp: ${file.name}`);
+        reader.onload = ev => {
+            document.getElementById('text' + src).value = ev.target.result;
+            document.getElementById('fileLabel' + src).textContent = `• ${file.name}`;
+            onDataInput(src);
+            showToast(`Đã nạp ${file.name}`);
         };
         reader.readAsText(file);
     }
 
-    function onSourceChanged() {
-        if (document.getElementById('searchInput').value.trim()) {
-            scheduleSearch();
-        }
-        const chunkSrc = document.getElementById('chunkSourceSelect').value;
-        if (chunkSrc === 'A' || chunkSrc === 'B') {
-            buildChunks();
-        }
-    }
-
-    function onFormatChanged() {
-        const resultCard = document.getElementById('resultCard');
-        if (resultCard.style.display !== 'none') {
-            const formatMode = document.getElementById('formatMode').value;
-            renderToTextarea('outMatched', lastCompare.matched, formatMode);
-            renderToTextarea('outUniqueAll', lastCompare.uniqueAll, formatMode);
-            renderToTextarea('outUniqueA', lastCompare.uniqueA, formatMode);
-            renderToTextarea('outUniqueB', lastCompare.uniqueB, formatMode);
-        }
-    }
-
-    function clearSource(textId, labelId, fileInputId) {
-        document.getElementById(textId).value = '';
-        document.getElementById(labelId).textContent = '';
-        document.getElementById(fileInputId).value = '';
-        onSourceChanged();
-        showToast('Đã xóa dữ liệu nguồn!');
-    }
-
-    function resetAll() {
-        clearSource('textA', 'labelA', 'fileInputA');
-        clearSource('textB', 'labelB', 'fileInputB');
-        clearChunkCustomFile();
-        clearSearch();
-        lastCompare = { matched: [], uniqueAll: [], uniqueA: [], uniqueB: [] };
-        document.getElementById('resultCard').style.display = 'none';
-        buildChunks();
-        showToast('Đã làm mới toàn bộ!');
-    }
-
-    function extractUsername(line) {
-        let text = line.trim().replace(/^\uFEFF/, '');
-        if (!text) return null;
-        text = text.replace(/^["']|["'],?$/g, '');
-
-        let pColon = text.indexOf(':');
-        let pSlash = text.indexOf('/');
-
-        let cutPos = -1;
-        if (pColon !== -1 && pSlash !== -1) cutPos = Math.min(pColon, pSlash);
-        else if (pColon !== -1) cutPos = pColon;
-        else if (pSlash !== -1) cutPos = pSlash;
-
-        if (cutPos !== -1) return text.substring(0, cutPos).trim();
-        return text.trim();
-    }
-
-    function extractUserPass(line) {
-        let text = line.trim().replace(/^\uFEFF/, '');
-        if (!text) return '';
-        text = text.replace(/^["']|["'],?$/g, '');
-
-        const warnIndex = text.indexOf(':_|WARNING');
-        if (warnIndex !== -1) {
-            return text.substring(0, warnIndex).trim();
-        }
-
-        const parts = text.split(':');
-        if (parts.length >= 2) {
-            return `${parts[0].trim()}:${parts[1].trim()}`;
-        }
-
-        const slashParts = text.split('/');
-        if (slashParts.length >= 2) {
-            return `${slashParts[0].trim()}:${slashParts[1].trim()}`;
-        }
-
-        return text;
-    }
-
-    function formatItem(item, mode) {
-        if (mode === 'user_pass') return extractUserPass(item.fullData);
-        if (mode === 'quoted') return `"${item.user}",`;
-        if (mode === 'raw_user') return item.user;
-        return item.fullData;
-    }
-
-    function parseInput(rawText) {
-        const map = new Map();
-        rawText.split(/\r?\n/).forEach(line => {
-            const trimmed = line.trim().replace(/^\uFEFF/, '');
-            if (!trimmed) return;
-            const u = extractUsername(trimmed);
-            if (u && !map.has(u.toLowerCase())) {
-                map.set(u.toLowerCase(), { user: u, fullData: trimmed });
-            }
-        });
-        return map;
-    }
-
-    function parseListAllLines(rawText) {
-        const arr = [];
-        rawText.split(/\r?\n/).forEach(line => {
-            const trimmed = line.trim().replace(/^\uFEFF/, '');
-            if (!trimmed) return;
-            const u = extractUsername(trimmed) || trimmed;
-            arr.push({ user: u, fullData: trimmed });
-        });
-        return arr;
-    }
-
-    function processCompare() {
-        const rawA = document.getElementById('textA').value;
-        const rawB = document.getElementById('textB').value;
-        const formatMode = document.getElementById('formatMode').value;
-
-        if (!rawA.trim() && !rawB.trim()) {
-            alert('Vui lòng dán hoặc nạp file vào ít nhất 1 nguồn để kiểm tra!');
-            return;
-        }
-
-        const mapA = parseInput(rawA);
-        const mapB = parseInput(rawB);
-
-        const matchedList = [];
-        const uniqueAList = [];
-        const uniqueBList = [];
-
-        mapA.forEach((valA, keyA) => {
-            if (mapB.has(keyA)) matchedList.push(valA);
-            else uniqueAList.push(valA);
-        });
-
-        mapB.forEach((valB, keyB) => {
-            if (!mapA.has(keyB)) uniqueBList.push(valB);
-        });
-
-        const uniqueAllList = [...uniqueAList, ...uniqueBList];
-
-        lastCompare = {
-            matched: matchedList,
-            uniqueAll: uniqueAllList,
-            uniqueA: uniqueAList,
-            uniqueB: uniqueBList
-        };
-
-        renderToTextarea('outMatched', matchedList, formatMode);
-        renderToTextarea('outUniqueAll', uniqueAllList, formatMode);
-        renderToTextarea('outUniqueA', uniqueAList, formatMode);
-        renderToTextarea('outUniqueB', uniqueBList, formatMode);
-
-        document.getElementById('statTotalA').textContent = mapA.size;
-        document.getElementById('statTotalB').textContent = mapB.size;
-        document.getElementById('statMatched').textContent = matchedList.length;
-        document.getElementById('statUniqueAll').textContent = uniqueAllList.length;
-        document.getElementById('statUniqueA').textContent = uniqueAList.length;
-        document.getElementById('statUniqueB').textContent = uniqueBList.length;
-
-        const resultCard = document.getElementById('resultCard');
-        resultCard.style.display = 'block';
-        resultCard.scrollIntoView({ behavior: 'smooth' });
-
+    function onDataInput(src) {
+        if (src === 'A') listA = parseSourceText(document.getElementById('textA').value, 'A');
+        else listB = parseSourceText(document.getElementById('textB').value, 'B');
+        updateDataCounts();
+        if (document.getElementById('searchInput').value.trim()) scheduleSearch();
         buildChunks();
     }
 
-    function renderToTextarea(elemId, list, formatMode) {
-        document.getElementById(elemId).value = list.map(i => formatItem(i, formatMode)).join('\n');
-    }
-
-    // ================= TÌM KIẾM NHANH =================
-    function scheduleSearch() {
-        clearTimeout(searchTimer);
-        searchTimer = setTimeout(runLiveSearch, 120);
-    }
-
-    function clearSearch() {
-        document.getElementById('searchInput').value = '';
-        document.getElementById('btnClearSearch').style.display = 'none';
-        document.getElementById('searchResultsBox').style.display = 'none';
-        document.getElementById('searchActions').style.display = 'none';
-        document.getElementById('searchStatus').textContent = 'Nhập từ khóa để tự động lọc và hiển thị tài khoản...';
-        lastSearchMatches = [];
-    }
-
-    function isFuzzyMatch(targetLower, queryLower) {
-        if (targetLower.includes(queryLower)) return true;
-        const tokens = queryLower.split(/\s+/).filter(Boolean);
-        if (tokens.length > 1 && tokens.every(t => targetLower.includes(t))) return true;
-
-        if (queryLower.length >= 2 && queryLower.length <= 30) {
-            let qi = 0;
-            for (let i = 0; i < targetLower.length && qi < queryLower.length; i++) {
-                if (targetLower[i] === queryLower[qi]) qi++;
-            }
-            if (qi === queryLower.length) return true;
+    function updateDataCounts() {
+        document.getElementById('countA').textContent = `(${listA.length})`;
+        document.getElementById('countB').textContent = `(${listB.length})`;
+        const total = listA.length + listB.length;
+        const pill = document.getElementById('dataPill');
+        const pillText = document.getElementById('dataPillText');
+        if (total > 0) {
+            pill.classList.add('has-data');
+            pillText.textContent = `${total.toLocaleString('vi-VN')} acc đã nạp`;
+        } else {
+            pill.classList.remove('has-data');
+            pillText.textContent = 'Chưa có acc nào';
         }
-        return false;
     }
 
+    function toggleSourceB(forceShow) {
+        sourceBVisible = (typeof forceShow === 'boolean') ? forceShow : !sourceBVisible;
+        document.getElementById('dropB').style.display = sourceBVisible ? 'flex' : 'none';
+        document.getElementById('dataGrid').classList.toggle('two-col', sourceBVisible);
+        document.getElementById('toggleSourceBBtn').textContent = sourceBVisible ? '− Ẩn Nguồn B' : '+ Thêm Nguồn B (Để so sánh)';
+    }
+
+    function toggleDataPanel() {
+        const panel = document.getElementById('dataPanel');
+        panel.style.display = (panel.style.display === 'none') ? 'flex' : 'none';
+    }
+
+    function clearSource(src) {
+        document.getElementById('text' + src).value = '';
+        document.getElementById('fileLabel' + src).textContent = '';
+        if (src === 'A') listA = [];
+        else listB = [];
+        updateDataCounts();
+        if (document.getElementById('searchInput').value.trim()) runSingleSearch();
+        buildChunks();
+        showToast(`Đã xóa Nguồn ${src}`);
+    }
+
+    function resetAllData() {
+        if (!listA.length && !listB.length && !document.getElementById('bulkQueryInput').value.trim()) return;
+        document.getElementById('textA').value = '';
+        document.getElementById('textB').value = '';
+        document.getElementById('fileLabelA').textContent = '';
+        document.getElementById('fileLabelB').textContent = '';
+        listA = [];
+        listB = [];
+        compareData = { matched: [], uniqueAll: [], uniqueA: [], uniqueB: [] };
+        document.getElementById('compareResultWrap').style.display = 'none';
+        clearSingleSearch();
+        clearBulkSearch();
+        updateDataCounts();
+        buildChunks();
+        showToast('Đã xóa toàn bộ dữ liệu!');
+    }
+
+    function getPool(scope) {
+        if (scope === 'A') return listA;
+        if (scope === 'B') return listB;
+        return listA.concat(listB);
+    }
+
+    // ===== TABS =====
+    function switchTab(tab) {
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('active', p.id === 'tab-' + tab);
+        });
+        if (tab === 'compare' && !sourceBVisible) {
+            document.getElementById('dataPanel').style.display = 'flex';
+            toggleSourceB(true);
+        }
+        if (tab === 'chunk') buildChunks();
+    }
+
+    // ===== MATCHING HELPERS =====
     function escapeHtml(str) {
-        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
     }
 
     function highlightText(text, query) {
-        if (!query) return escapeHtml(text);
+        if (!query || !text) return escapeHtml(text || '');
         const safeText = escapeHtml(text);
-        const safeQuery = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const safeQ = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         try {
-            const re = new RegExp(`(${safeQuery})`, 'gi');
-            return safeText.replace(re, '<mark>$1</mark>');
-        } catch (e) {
+            return safeText.replace(new RegExp(`(${safeQ})`, 'gi'), '<mark>$1</mark>');
+        } catch {
             return safeText;
         }
     }
 
-    function runLiveSearch() {
-        const rawQuery = document.getElementById('searchInput').value.trim();
-        const btnX = document.getElementById('btnClearSearch');
-        const resultsBox = document.getElementById('searchResultsBox');
-        const actionsBox = document.getElementById('searchActions');
-        const statusEl = document.getElementById('searchStatus');
-
-        btnX.style.display = rawQuery ? 'block' : 'none';
-
-        if (!rawQuery) {
-            resultsBox.style.display = 'none';
-            actionsBox.style.display = 'none';
-            statusEl.textContent = 'Nhập từ khóa để tự động lọc và hiển thị tài khoản...';
-            lastSearchMatches = [];
-            return;
+    function isFuzzyMatch(targetL, qL) {
+        if (!qL) return false;
+        if (targetL.includes(qL)) return true;
+        if (qL.length < 2 || qL.length > 32) return false;
+        let qi = 0;
+        for (let i = 0; i < targetL.length && qi < qL.length; i++) {
+            if (targetL[i] === qL[qi]) qi++;
         }
+        return qi === qL.length;
+    }
 
-        const scope = document.getElementById('searchScope').value;
-        const matchMode = document.getElementById('searchMatchMode').value;
-        const qLower = rawQuery.toLowerCase();
+    function matchItem(item, qL, field, mode) {
+        const checkStr = (str) => {
+            if (!str) return false;
+            if (mode === 'exact') return str === qL;
+            if (mode === 'fuzzy') return isFuzzyMatch(str, qL);
+            return str.includes(qL);
+        };
 
-        const pool = [];
-        if (scope === 'all' || scope === 'A') {
-            parseListAllLines(document.getElementById('textA').value).forEach(it => pool.push({ ...it, source: 'Nguồn A', badge: 'badge-a' }));
-        }
-        if (scope === 'all' || scope === 'B') {
-            parseListAllLines(document.getElementById('textB').value).forEach(it => pool.push({ ...it, source: 'Nguồn B', badge: 'badge-b' }));
-        }
-        if (scope === 'all' || scope === 'custom') {
-            parseListAllLines(chunkCustomRawText).forEach(it => pool.push({ ...it, source: chunkCustomFileLabel || 'File tự chọn', badge: 'badge-match' }));
-        }
+        if (field === 'tk') return checkStr(item.tkL) ? 'TK' : '';
+        if (field === 'mk') return checkStr(item.mkL) ? 'MK' : '';
+        if (field === 'ck') return checkStr(item.ckL) ? 'CK' : '';
 
-        if (pool.length === 0) {
-            resultsBox.style.display = 'none';
-            actionsBox.style.display = 'none';
-            statusEl.textContent = 'Chưa có dữ liệu acc nào để tìm kiếm. Hãy nạp file hoặc dán acc trước.';
-            lastSearchMatches = [];
-            return;
-        }
+        if (checkStr(item.tkL)) return 'TK';
+        if (checkStr(item.mkL)) return 'MK';
+        if (checkStr(item.ckL)) return 'CK';
+        if (mode !== 'exact' && checkStr(item.fullL)) return 'Dòng gốc';
+        return '';
+    }
 
-        const matches = [];
-        pool.forEach(item => {
-            const fullLower = item.fullData.toLowerCase();
-            const userPass = extractUserPass(item.fullData);
-            const userPassLower = userPass.toLowerCase();
-
-            let matched = false;
-            let matchWhere = '';
-
-            if (fullLower.includes(qLower)) {
-                matched = true;
-                if (item.user.toLowerCase().includes(qLower)) matchWhere = 'Tên Acc';
-                else if (userPassLower.includes(qLower)) matchWhere = 'Mật khẩu';
-                else matchWhere = 'Cookie';
-            } else if (matchMode === 'smart' && isFuzzyMatch(userPassLower, qLower)) {
-                matched = true;
-                matchWhere = 'Gần giống';
-            }
-
-            if (matched) {
-                matches.push({ ...item, userPass, matchWhere });
-            }
-        });
-
-        matches.sort((a, b) => {
-            const aUser = a.user.toLowerCase();
-            const bUser = b.user.toLowerCase();
-            const score = (m, u) => {
-                if (u.startsWith(qLower)) return 0;
-                if (u.includes(qLower)) return 1;
-                if (m.userPass.toLowerCase().includes(qLower)) return 2;
-                if (m.matchWhere === 'Cookie') return 3;
-                return 4;
-            };
-            return score(a, aUser) - score(b, bUser);
-        });
-
-        lastSearchMatches = matches;
-
-        if (matches.length === 0) {
-            statusEl.innerHTML = `Không tìm thấy acc nào khớp với <b style="color:#f87171">"${escapeHtml(rawQuery)}"</b>`;
-            resultsBox.style.display = 'none';
-            actionsBox.style.display = 'none';
-            return;
-        }
-
-        statusEl.innerHTML = `Tìm thấy <b style="color:#34d399">${matches.length}</b> tài khoản khớp với <b>"${escapeHtml(rawQuery)}"</b>`;
-        actionsBox.style.display = 'flex';
-        resultsBox.style.display = 'flex';
-
-        const maxRender = 150;
-        const slice = matches.slice(0, maxRender);
+    // ===== RENDER ACCOUNT CARDS WITH CLICK-TO-COPY TK / MK / CK =====
+    function renderAccCardsHtml(items, queryForHighlight, extraTagFn) {
+        const slice = items.slice(0, MAX_RENDER);
         let html = '';
 
-        slice.forEach((m, idx) => {
-            const hasCookie = m.fullData.length > m.userPass.length + 2;
-            const cookiePart = hasCookie ? m.fullData.substring(m.userPass.length) : '';
+        slice.forEach((item, idx) => {
+            const q = queryForHighlight !== null ? queryForHighlight : (item._matchedQuery || '');
+            const srcBadge = item.source === 'A'
+                ? '<span class="badge badge-a">Nguồn A</span>'
+                : '<span class="badge badge-b">Nguồn B</span>';
+            const whereBadge = item._matchWhere
+                ? `<span class="badge badge-match">Khớp: ${escapeHtml(item._matchWhere)}</span>`
+                : '';
+            const extraBadge = extraTagFn ? extraTagFn(item) : '';
+            const hasCk = !!item.ck;
+            const ckPreview = hasCk ? (item.ck.length > 140 ? item.ck.substring(0, 140) + '...' : item.ck) : '';
+
             html += `
-                <div class="search-item">
-                    <div class="search-item-info">
-                        <div class="search-item-top">
-                            <span class="badge ${m.badge}">${escapeHtml(m.source)}</span>
-                            <span class="badge badge-match">Khớp: ${m.matchWhere}</span>
-                            <span style="color:#38df8b; font-weight:600;">${highlightText(m.userPass, rawQuery)}</span>
+                <div class="acc-card">
+                    <div class="acc-card-top">
+                        <div class="badge-group">${srcBadge}${whereBadge}${extraBadge}</div>
+                        <div class="btn-row">
+                            <button class="btn btn-ghost btn-sm" data-copy-line="user_pass" data-idx="${idx}" onclick="copyCardLine(this, 'user_pass')">TK:MK</button>
+                            <button class="btn btn-ghost btn-sm" data-copy-line="full" data-idx="${idx}" onclick="copyCardLine(this, 'full')">Full</button>
                         </div>
-                        ${cookiePart ? `<div class="search-cookie-preview">${highlightText(cookiePart.substring(0, 140), rawQuery)}...</div>` : ''}
                     </div>
-                    <button class="btn-action btn-copy" onclick="copySingleSearch(${idx})">📋 Copy</button>
+                    <div class="fields-grid ${hasCk ? 'has-cookie' : ''}">
+                        <button type="button" class="copy-cell" data-kind="TK" data-val="${escapeHtml(item.tk)}" onclick="copyCell(this)">
+                            <div class="cell-head">
+                                <span class="cell-tag tag-tk">TK</span>
+                                <span class="cell-hint">Bấm copy</span>
+                            </div>
+                            <div class="cell-val">${highlightText(item.tk || '(trống)', q)}</div>
+                        </button>
+                        ${item.mk ? `
+                        <button type="button" class="copy-cell" data-kind="MK" data-val="${escapeHtml(item.mk)}" onclick="copyCell(this)">
+                            <div class="cell-head">
+                                <span class="cell-tag tag-mk">MK</span>
+                                <span class="cell-hint">Bấm copy</span>
+                            </div>
+                            <div class="cell-val">${highlightText(item.mk, q)}</div>
+                        </button>` : ''}
+                        ${hasCk ? `
+                        <button type="button" class="copy-cell span-full" data-kind="CK" data-val="${escapeHtml(item.ck)}" onclick="copyCell(this)">
+                            <div class="cell-head">
+                                <span class="cell-tag tag-ck">CK (Cookie đầy đủ)</span>
+                                <span class="cell-hint">Bấm copy full CK</span>
+                            </div>
+                            <div class="cell-val ck-val">${highlightText(ckPreview, q)}</div>
+                        </button>` : ''}
+                    </div>
                 </div>
             `;
         });
 
-        if (matches.length > maxRender) {
-            html += `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px;">
-                Đang hiển thị ${maxRender}/${matches.length} acc (Bấm "COPY KẾT QUẢ TÌM" để lấy toàn bộ ${matches.length} acc).
+        if (items.length > MAX_RENDER) {
+            html += `<div class="empty-state" style="padding:12px;">Đang hiển thị ${MAX_RENDER} / ${items.length} acc. Bấm <b>Copy tất cả</b> hoặc <b>Tải .txt</b> để lấy toàn bộ.</div>`;
+        }
+        return html;
+    }
+
+    function copyCell(el) {
+        const kind = el.dataset.kind;
+        const val = el.dataset.val;
+        if (!val) return showToast(`Không có ${kind} để copy`, true);
+        const label = kind === 'TK' ? `Đã copy TK: ${val}` : (kind === 'MK' ? 'Đã copy MK!' : 'Đã copy full CK!');
+        copyText(val, label);
+
+        const hint = el.querySelector('.cell-hint');
+        const oldHint = hint.textContent;
+        el.classList.add('copied');
+        hint.textContent = '✓ Đã copy!';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => {
+            el.classList.remove('copied');
+            hint.textContent = oldHint;
+        }, 1200);
+    }
+
+    function copyCardLine(btn, fmt) {
+        const idx = parseInt(btn.dataset.idx, 10);
+        const inBulk = !!btn.closest('#bulkFoundPane');
+        const list = inBulk ? lastBulkFound : lastSingleMatches;
+        const item = list[idx];
+        if (!item) return;
+        const text = formatItem(item, fmt);
+        copyText(text, fmt === 'full' ? `Đã copy dòng gốc: ${item.tk}` : `Đã copy TK:MK (${item.tk})`);
+    }
+
+    // ===== TAB 1: SINGLE SEARCH =====
+    function scheduleSearch() {
+        clearTimeout(singleSearchTimer);
+        singleSearchTimer = setTimeout(runSingleSearch, 100);
+    }
+
+    function clearSingleSearch() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchClearBtn').style.display = 'none';
+        document.getElementById('searchBulkBtns').style.display = 'none';
+        document.getElementById('searchStatus').textContent = 'Nhập từ khóa để tìm kiếm ngay...';
+        document.getElementById('searchResults').innerHTML = `
+            <div class="empty-state">
+                <div class="big-ico">🔎</div>
+                Nạp danh sách acc ở trên rồi gõ TK, MK hoặc đoạn CK để tìm nhanh.
             </div>`;
+        lastSingleMatches = [];
+    }
+
+    function runSingleSearch() {
+        const rawQ = document.getElementById('searchInput').value.trim();
+        document.getElementById('searchClearBtn').style.display = rawQ ? 'block' : 'none';
+
+        if (!rawQ) {
+            clearSingleSearch();
+            return;
         }
 
-        resultsBox.innerHTML = html;
+        const field = document.getElementById('searchField').value;
+        const mode = document.getElementById('searchMode').value;
+        const scope = document.getElementById('searchScope').value;
+        const pool = getPool(scope);
+        const statusEl = document.getElementById('searchStatus');
+        const resultsEl = document.getElementById('searchResults');
+        const bulkBtns = document.getElementById('searchBulkBtns');
+
+        if (!pool.length) {
+            lastSingleMatches = [];
+            bulkBtns.style.display = 'none';
+            statusEl.innerHTML = 'Chưa có dữ liệu acc. Hãy dán hoặc chọn file ở khung <b>Dữ Liệu Acc</b> phía trên.';
+            resultsEl.innerHTML = '<div class="empty-state"><div class="big-ico">📂</div>Chưa có acc nào trong nguồn đã chọn.</div>';
+            return;
+        }
+
+        const qL = rawQ.toLowerCase();
+        const matches = [];
+        for (const item of pool) {
+            const where = matchItem(item, qL, field, mode);
+            if (where) matches.push({ ...item, _matchWhere: where });
+        }
+
+        matches.sort((a, b) => {
+            const score = x => {
+                if (x.tkL === qL) return 0;
+                if (x.tkL.startsWith(qL)) return 1;
+                if (x.tkL.includes(qL)) return 2;
+                if (x.mkL.includes(qL)) return 3;
+                return 4;
+            };
+            return score(a) - score(b);
+        });
+
+        lastSingleMatches = matches;
+
+        if (!matches.length) {
+            bulkBtns.style.display = 'none';
+            statusEl.innerHTML = `Không tìm thấy acc nào khớp với <b style="color:var(--red);">"${escapeHtml(rawQ)}"</b>`;
+            resultsEl.innerHTML = `<div class="empty-state"><div class="big-ico">😕</div>Không có tài khoản nào khớp với từ khóa này.</div>`;
+            return;
+        }
+
+        bulkBtns.style.display = 'flex';
+        statusEl.innerHTML = `Tìm thấy <b style="color:#34d399;">${matches.length.toLocaleString('vi-VN')}</b> acc khớp với <b>"${escapeHtml(rawQ)}"</b>`;
+        resultsEl.innerHTML = renderAccCardsHtml(matches, rawQ);
     }
 
-    function copySingleSearch(idx) {
-        const item = lastSearchMatches[idx];
-        if (!item) return;
-        const formatMode = document.getElementById('formatMode').value;
-        const text = formatItem(item, formatMode);
-        copyTextToClipboard(text, `Đã copy: ${item.user}`);
+    // ===== TAB 2: BULK SEARCH =====
+    document.getElementById('bulkQueryFile').addEventListener('change', e => {
+        if (e.target.files.length) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = ev => {
+                document.getElementById('bulkQueryInput').value = ev.target.result;
+                showToast(`Đã nạp file từ khóa: ${file.name}`);
+            };
+            reader.readAsText(file);
+        }
+        e.target.value = '';
+    });
+
+    function clearBulkSearch() {
+        document.getElementById('bulkQueryInput').value = '';
+        document.getElementById('bulkResultCard').style.display = 'none';
+        lastBulkFound = [];
+        lastBulkMiss = [];
     }
 
-    function copySearchResults() {
-        if (lastSearchMatches.length === 0) return;
-        const formatMode = document.getElementById('formatMode').value;
-        const text = lastSearchMatches.map(i => formatItem(i, formatMode)).join('\n');
-        copyTextToClipboard(text, `Đã copy ${lastSearchMatches.length} acc tìm thấy!`);
+    function runBulkSearch() {
+        const rawQueries = document.getElementById('bulkQueryInput').value;
+        const field = document.getElementById('bulkField').value;
+        const mode = document.getElementById('bulkMode').value;
+        const scope = document.getElementById('bulkScope').value;
+        const extractTk = document.getElementById('bulkExtractTk').checked;
+        const dedup = document.getElementById('bulkDedup').checked;
+
+        const pool = getPool(scope);
+        if (!pool.length) {
+            showToast('Chưa có dữ liệu acc ở khung Nguồn A/B!', true);
+            return;
+        }
+
+        const queries = [];
+        const seenQ = new Set();
+        rawQueries.split(/\r?\n/).forEach(line => {
+            let q = line.trim().replace(/^\uFEFF/, '');
+            if (!q) return;
+            if (extractTk && (field === 'all' || field === 'tk')) {
+                const parsed = parseAccountLine(q, 'Q', 0);
+                // Nếu dòng dạng TK:MK (không phải warning cookie) thì tách TK
+                if (parsed && parsed.tk && !q.toLowerCase().includes('warning') && (q.includes(':') || q.includes('/'))) {
+                    q = parsed.tk;
+                }
+            }
+            const key = q.toLowerCase();
+            if (!seenQ.has(key)) {
+                seenQ.add(key);
+                queries.push(q);
+            }
+        });
+
+        if (!queries.length) {
+            showToast('Vui lòng dán ít nhất 1 từ khóa cần tìm!', true);
+            return;
+        }
+
+        const found = [];
+        const seenIds = new Set();
+        const miss = [];
+        let hitQueries = 0;
+
+        for (const q of queries) {
+            const qL = q.toLowerCase();
+            let qMatched = false;
+
+            for (const item of pool) {
+                const where = matchItem(item, qL, field, mode);
+                if (where) {
+                    qMatched = true;
+                    if (dedup) {
+                        const dedupKey = item.fullL;
+                        if (seenIds.has(dedupKey)) continue;
+                        seenIds.add(dedupKey);
+                    }
+                    found.push({ ...item, _matchWhere: where, _matchedQuery: q });
+                }
+            }
+
+            if (qMatched) hitQueries++;
+            else miss.push(q);
+        }
+
+        lastBulkFound = found;
+        lastBulkMiss = miss;
+
+        document.getElementById('bulkStatQueries').textContent = queries.length.toLocaleString('vi-VN');
+        document.getElementById('bulkStatHit').textContent = hitQueries.toLocaleString('vi-VN');
+        document.getElementById('bulkStatAccs').textContent = found.length.toLocaleString('vi-VN');
+        document.getElementById('bulkStatMiss').textContent = miss.length.toLocaleString('vi-VN');
+        document.getElementById('bulkSubFoundCount').textContent = found.length;
+        document.getElementById('bulkSubMissCount').textContent = miss.length;
+
+        const foundPane = document.getElementById('bulkFoundPane');
+        if (found.length) {
+            foundPane.innerHTML = renderAccCardsHtml(found, null, it =>
+                `<span class="badge badge-query">Từ: ${escapeHtml(it._matchedQuery.length > 26 ? it._matchedQuery.substring(0, 26) + '...' : it._matchedQuery)}</span>`
+            );
+        } else {
+            foundPane.innerHTML = '<div class="empty-state"><div class="big-ico">😕</div>Không tìm thấy acc nào khớp với danh sách từ khóa.</div>';
+        }
+
+        const missPane = document.getElementById('bulkMissPane');
+        if (miss.length) {
+            missPane.innerHTML = `<div class="not-found-list">${miss.map(q =>
+                `<span class="nf-chip" title="Bấm để copy" data-val="${escapeHtml(q)}" onclick="copyText(this.dataset.val, 'Đã copy: ' + this.dataset.val)">${escapeHtml(q)}</span>`
+            ).join('')}</div>`;
+        } else {
+            missPane.innerHTML = '<div class="empty-state" style="padding:16px;">🎉 Tuyệt vời! Tất cả từ khóa đều tìm thấy kết quả.</div>';
+        }
+
+        document.getElementById('bulkResultCard').style.display = 'flex';
+        switchBulkSub('found');
+        showToast(`Tìm thấy ${found.length} acc (${hitQueries}/${queries.length} từ khóa khớp)`);
     }
 
-    function downloadSearchResults() {
-        if (lastSearchMatches.length === 0) return;
-        const formatMode = document.getElementById('formatMode').value;
-        const text = lastSearchMatches.map(i => formatItem(i, formatMode)).join('\n');
-        downloadStringAsTxt(text, '_TIM_KIEM');
+    function switchBulkSub(which) {
+        const isFound = which === 'found';
+        document.getElementById('bulkSubFound').className = 'sub-tab' + (isFound ? ' active-green' : '');
+        document.getElementById('bulkSubMiss').className = 'sub-tab' + (!isFound ? ' active-red' : '');
+        document.getElementById('bulkFoundPane').style.display = isFound ? 'flex' : 'none';
+        document.getElementById('bulkMissPane').style.display = isFound ? 'none' : 'block';
+        document.getElementById('bulkFoundActions').style.display = isFound ? 'flex' : 'none';
+        document.getElementById('bulkMissActions').style.display = isFound ? 'none' : 'flex';
     }
 
-    // ================= CHIA PHẦN & COPY THEO SỐ LƯỢNG =================
-    function onChunkSourceChange() {
-        const src = document.getElementById('chunkSourceSelect').value;
-        document.getElementById('chunkCustomUploadBox').style.display = (src === 'custom') ? 'flex' : 'none';
-        copiedChunkIndices.clear();
+    // ===== TAB 3: COMPARE =====
+    function runCompare() {
+        if (!listA.length && !listB.length) {
+            showToast('Hãy nạp dữ liệu vào Nguồn A và Nguồn B trước!', true);
+            return;
+        }
+        const mapA = new Map();
+        const mapB = new Map();
+        listA.forEach(it => { if (it.tkL && !mapA.has(it.tkL)) mapA.set(it.tkL, it); });
+        listB.forEach(it => { if (it.tkL && !mapB.has(it.tkL)) mapB.set(it.tkL, it); });
+
+        const matched = [];
+        const uniqueA = [];
+        const uniqueB = [];
+
+        mapA.forEach((v, k) => { if (mapB.has(k)) matched.push(v); else uniqueA.push(v); });
+        mapB.forEach((v, k) => { if (!mapA.has(k)) uniqueB.push(v); });
+
+        compareData = { matched, uniqueAll: uniqueA.concat(uniqueB), uniqueA, uniqueB };
+
+        document.getElementById('cmpMatched').textContent = matched.length;
+        document.getElementById('cmpUniqueAll').textContent = compareData.uniqueAll.length;
+        document.getElementById('cmpUniqueA').textContent = uniqueA.length;
+        document.getElementById('cmpUniqueB').textContent = uniqueB.length;
+        document.getElementById('cmpTabMatched').textContent = matched.length;
+        document.getElementById('cmpTabUniqueAll').textContent = compareData.uniqueAll.length;
+        document.getElementById('cmpTabUniqueA').textContent = uniqueA.length;
+        document.getElementById('cmpTabUniqueB').textContent = uniqueB.length;
+
+        document.getElementById('compareResultWrap').style.display = 'flex';
+        selectCompareTab(currentCompareKey);
         buildChunks();
+        showToast(`Đã so sánh: ${matched.length} trùng, ${compareData.uniqueAll.length} không trùng`);
     }
 
+    function selectCompareTab(key) {
+        currentCompareKey = key;
+        document.querySelectorAll('[data-cmp]').forEach(btn => {
+            btn.className = 'sub-tab' + (btn.dataset.cmp === key ? ' active-accent' : '');
+        });
+        renderCompareOutput();
+    }
+
+    function renderCompareOutput() {
+        const fmt = document.getElementById('compareFmt').value;
+        const list = compareData[currentCompareKey] || [];
+        document.getElementById('compareOutput').value = list.map(i => formatItem(i, fmt)).join('\n');
+    }
+
+    function copyCurrentCompare() {
+        const val = document.getElementById('compareOutput').value;
+        if (!val.trim()) return showToast('Không có dữ liệu để copy!', true);
+        copyText(val, 'Đã copy danh sách!');
+    }
+
+    function downloadCurrentCompare() {
+        const val = document.getElementById('compareOutput').value;
+        if (!val.trim()) return showToast('Không có dữ liệu để tải!', true);
+        downloadTxt(val, `acc_${currentCompareKey}.txt`);
+    }
+
+    // ===== TAB 4: CHUNKS =====
     function setChunkSize(n) {
-        document.getElementById('chunkSizeInput').value = n;
-        copiedChunkIndices.clear();
+        document.getElementById('chunkSize').value = n;
+        copiedChunks.clear();
         buildChunks();
     }
 
-    function getChunkSourceList() {
-        const src = document.getElementById('chunkSourceSelect').value;
-        if (src === 'custom') return parseListAllLines(chunkCustomRawText);
-        if (src === 'A') return parseListAllLines(document.getElementById('textA').value);
-        if (src === 'B') return parseListAllLines(document.getElementById('textB').value);
-        if (src === 'matched') return lastCompare.matched;
-        if (src === 'uniqueAll') return lastCompare.uniqueAll;
-        if (src === 'uniqueA') return lastCompare.uniqueA;
-        if (src === 'uniqueB') return lastCompare.uniqueB;
-        return [];
+    function getChunkList() {
+        const src = document.getElementById('chunkSource').value;
+        if (src === 'A') return listA;
+        if (src === 'B') return listB;
+        if (src === 'all') return listA.concat(listB);
+        return compareData[src] || [];
     }
 
     function buildChunks() {
-        const list = getChunkSourceList();
-        const sizeInput = parseInt(document.getElementById('chunkSizeInput').value, 10);
-        const chunkSize = (isNaN(sizeInput) || sizeInput < 1) ? 10 : sizeInput;
-        const formatMode = document.getElementById('chunkFormatMode').value;
+        const list = getChunkList();
+        const sizeVal = parseInt(document.getElementById('chunkSize').value, 10);
+        const size = (isNaN(sizeVal) || sizeVal < 1) ? 10 : sizeVal;
+        const fmt = document.getElementById('chunkFmt').value;
 
-        const infoEl = document.getElementById('chunkTotalInfo');
-        const gridEl = document.getElementById('chunksGrid');
-        const nextBar = document.getElementById('chunkNextBar');
-        document.getElementById('chunkPreviewWrap').style.display = 'none';
-
+        const grid = document.getElementById('chunksGrid');
+        const summary = document.getElementById('chunkSummary');
+        const bar = document.getElementById('chunkProgressBar');
         currentChunks = [];
 
-        if (list.length === 0) {
-            infoEl.textContent = 'Chưa có dữ liệu';
-            gridEl.innerHTML = '<div style="grid-column:1/-1; font-size:12.5px; color:var(--text-muted); padding:8px;">Hãy chọn file tự chọn hoặc nạp dữ liệu vào nguồn tương ứng để chia phần.</div>';
-            nextBar.style.display = 'none';
+        if (!list.length) {
+            summary.textContent = 'Chưa có dữ liệu';
+            bar.style.display = 'none';
+            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Chưa có acc nào trong nguồn đã chọn.</div>';
             return;
         }
 
-        for (let i = 0; i < list.length; i += chunkSize) {
-            const partItems = list.slice(i, i + chunkSize);
-            const startNum = i + 1;
-            const endNum = i + partItems.length;
-            const text = partItems.map(item => formatItem(item, formatMode)).join('\n');
+        for (let i = 0; i < list.length; i += size) {
+            const slice = list.slice(i, i + size);
             currentChunks.push({
-                index: currentChunks.length,
-                start: startNum,
-                end: endNum,
-                count: partItems.length,
-                text: text
+                start: i + 1,
+                end: i + slice.length,
+                count: slice.length,
+                text: slice.map(it => formatItem(it, fmt)).join('\n')
             });
         }
 
-        infoEl.textContent = `Tổng: ${list.length} acc → ${currentChunks.length} phần`;
-        nextBar.style.display = 'flex';
-        renderChunksUI();
+        summary.textContent = `${list.length} acc → ${currentChunks.length} phần`;
+        bar.style.display = 'flex';
+        renderChunks();
     }
 
-    function renderChunksUI() {
-        const gridEl = document.getElementById('chunksGrid');
-        let html = '';
-
-        currentChunks.forEach((ch, idx) => {
-            const isCopied = copiedChunkIndices.has(idx);
-            html += `
-                <div class="chunk-card ${isCopied ? 'copied' : ''}" id="chunk_card_${idx}">
-                    <div class="chunk-card-title">
-                        <span>Phần ${idx + 1}</span>
-                        <span style="font-size:11px; color:${isCopied ? '#34d399' : 'var(--accent)'};">
-                            ${isCopied ? '✅ Đã copy' : `${ch.count} acc`}
+    function renderChunks() {
+        const grid = document.getElementById('chunksGrid');
+        grid.innerHTML = currentChunks.map((ch, idx) => {
+            const done = copiedChunks.has(idx);
+            return `
+                <div class="chunk-card ${done ? 'copied' : ''}">
+                    <div class="card-head">
+                        <strong style="font-size:13px;">Phần ${idx + 1}</strong>
+                        <span style="font-size:11px; color:${done ? '#34d399' : 'var(--accent)'}; font-weight:700;">
+                            ${done ? '✓ Đã copy' : `${ch.count} acc`}
                         </span>
                     </div>
-                    <div class="chunk-card-sub">Acc số ${ch.start} → ${ch.end}</div>
-                    <div class="chunk-card-btns">
-                        <button class="btn-action btn-copy" onclick="copyChunk(${idx})">📋 Copy</button>
-                        <button class="btn-action btn-secondary" onclick="previewChunk(${idx})">👁 Xem</button>
-                        <button class="btn-action btn-download" onclick="downloadChunk(${idx})">💾</button>
+                    <span class="muted">Acc #${ch.start} → #${ch.end}</span>
+                    <div class="btn-row">
+                        <button class="btn btn-green btn-sm" style="flex:1;" onclick="copyChunk(${idx})">📋 Copy</button>
+                        <button class="btn btn-violet btn-sm" onclick="downloadChunk(${idx})">💾</button>
                     </div>
                 </div>
             `;
-        });
+        }).join('');
 
-        gridEl.innerHTML = html;
-        updateChunkProgressBar();
-    }
-
-    function updateChunkProgressBar() {
-        const total = currentChunks.length;
-        const done = copiedChunkIndices.size;
-        document.getElementById('chunkProgressText').textContent = `${done} / ${total} phần đã copy`;
-
-        let nextIdx = -1;
-        for (let i = 0; i < total; i++) {
-            if (!copiedChunkIndices.has(i)) {
-                nextIdx = i;
-                break;
-            }
-        }
-        const btnNext = document.getElementById('btnCopyNextChunk');
-        if (nextIdx === -1) {
-            btnNext.textContent = '🎉 ĐÃ COPY HẾT TẤT CẢ PHẦN';
-        } else {
-            const ch = currentChunks[nextIdx];
-            btnNext.textContent = `⚡ COPY PHẦN ${nextIdx + 1}/${total} (${ch.start}-${ch.end})`;
-        }
+        document.getElementById('chunkProgressText').textContent = `${copiedChunks.size} / ${currentChunks.length}`;
+        const nextIdx = currentChunks.findIndex((_, i) => !copiedChunks.has(i));
+        document.getElementById('btnCopyNextChunk').textContent = nextIdx === -1
+            ? '🎉 Đã copy hết'
+            : `⚡ Copy phần ${nextIdx + 1}/${currentChunks.length}`;
     }
 
     function copyChunk(idx) {
         const ch = currentChunks[idx];
         if (!ch) return;
-        copyTextToClipboard(ch.text, `Đã copy Phần ${idx + 1} (${ch.count} acc: #${ch.start}→#${ch.end})`);
-        copiedChunkIndices.add(idx);
-        renderChunksUI();
-        previewChunk(idx, true);
+        copyText(ch.text, `Đã copy Phần ${idx + 1} (${ch.count} acc)`);
+        copiedChunks.add(idx);
+        renderChunks();
     }
 
     function copyNextChunk() {
-        let nextIdx = -1;
-        for (let i = 0; i < currentChunks.length; i++) {
-            if (!copiedChunkIndices.has(i)) {
-                nextIdx = i;
-                break;
-            }
-        }
-        if (nextIdx === -1) {
-            showToast('Bạn đã copy hết tất cả các phần rồi!');
-            return;
-        }
+        const nextIdx = currentChunks.findIndex((_, i) => !copiedChunks.has(i));
+        if (nextIdx === -1) return showToast('Bạn đã copy hết tất cả các phần!');
         copyChunk(nextIdx);
-        const card = document.getElementById(`chunk_card_${nextIdx}`);
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    function previewChunk(idx, silent = false) {
-        const ch = currentChunks[idx];
-        if (!ch) return;
-        document.getElementById('chunkPreviewTitle').textContent = `👁 Xem trước Phần ${idx + 1} (Acc ${ch.start} → ${ch.end} | ${ch.count} acc)`;
-        document.getElementById('chunkPreviewText').value = ch.text;
-        const wrap = document.getElementById('chunkPreviewWrap');
-        wrap.style.display = 'block';
-        if (!silent) wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function downloadChunk(idx) {
         const ch = currentChunks[idx];
         if (!ch) return;
-        downloadStringAsTxt(ch.text, `_PHAN_${idx + 1}_${ch.start}-${ch.end}`);
+        downloadTxt(ch.text, `acc_phan_${idx + 1}_${ch.start}-${ch.end}.txt`);
     }
 
-    function resetCopiedChunks() {
-        copiedChunkIndices.clear();
-        renderChunksUI();
-        showToast('Đã đặt lại trạng thái copy các phần!');
+    function resetChunkMarks() {
+        copiedChunks.clear();
+        renderChunks();
+        showToast('Đã đặt lại đánh dấu!');
     }
 
-    // ================= MỤC 4: QUẢN LÝ DÁN, TÌM, XÓA & THÊM ACC =================
-    function mgrLoadFromInput() {
-        const raw = document.getElementById('mgrRawInput').value;
-        const lines = parseListAllLines(raw);
-        if (lines.length === 0) {
-            alert('Vui lòng dán danh sách acc hoặc chọn file trước khi nạp!');
-            return;
-        }
-        mgrItems = lines.map(it => ({
-            id: mgrNextId++,
-            user: it.user,
-            fullData: it.fullData,
-            deleted: false
-        }));
-        mgrSelectedIds.clear();
-        mgrCurrentTab = 'active';
-        mgrUpdateTabButtons();
-        mgrRenderList();
-        mgrUpdateOutputs();
-        showToast(`Đã nạp ${mgrItems.length} acc vào danh sách quản lý!`);
+    // ===== CLIPBOARD & DOWNLOAD =====
+    function copyList(list, fmtSelectId, label) {
+        if (!list || !list.length) return showToast('Không có dữ liệu để copy!', true);
+        const fmt = document.getElementById(fmtSelectId).value;
+        const text = list.map(i => formatItem(i, fmt)).join('\n');
+        copyText(text, `Đã copy ${list.length} acc ${label}!`);
     }
 
-    function mgrAddNewAccounts() {
-        const raw = document.getElementById('mgrAddInput').value;
-        const lines = parseListAllLines(raw);
-        if (lines.length === 0) {
-            alert('Vui lòng nhập ít nhất 1 acc muốn thêm!');
-            return;
-        }
-        lines.forEach(it => {
-            mgrItems.push({
-                id: mgrNextId++,
-                user: it.user,
-                fullData: it.fullData,
-                deleted: false
-            });
-        });
-        document.getElementById('mgrAddInput').value = '';
-        mgrRenderList();
-        mgrUpdateOutputs();
-        showToast(`Đã thêm ${lines.length} acc mới!`);
+    function downloadList(list, fmtSelectId, suffix) {
+        if (!list || !list.length) return showToast('Không có dữ liệu để tải!', true);
+        const fmt = document.getElementById(fmtSelectId).value;
+        const text = list.map(i => formatItem(i, fmt)).join('\n');
+        downloadTxt(text, `acc${suffix}.txt`);
     }
 
-    function mgrResetAll() {
-        mgrItems = [];
-        mgrSelectedIds.clear();
-        document.getElementById('mgrRawInput').value = '';
-        document.getElementById('mgrAddInput').value = '';
-        document.getElementById('mgrSearchInput').value = '';
-        document.getElementById('btnClearMgrSearch').style.display = 'none';
-        mgrCurrentTab = 'active';
-        mgrUpdateTabButtons();
-        mgrRenderList();
-        mgrUpdateOutputs();
-        showToast('Đã xóa sạch mục quản lý acc!');
-    }
-
-    function mgrSwitchTab(tab) {
-        mgrCurrentTab = tab;
-        mgrSelectedIds.clear();
-        mgrUpdateTabButtons();
-        mgrRenderList();
-    }
-
-    function mgrUpdateTabButtons() {
-        const btnAct = document.getElementById('mgrTabActive');
-        const btnDel = document.getElementById('mgrTabDeleted');
-        btnAct.className = 'mgr-tab-btn' + (mgrCurrentTab === 'active' ? ' active-ok' : '');
-        btnDel.className = 'mgr-tab-btn' + (mgrCurrentTab === 'deleted' ? ' active-del' : '');
-    }
-
-    function mgrClearSearch() {
-        document.getElementById('mgrSearchInput').value = '';
-        document.getElementById('btnClearMgrSearch').style.display = 'none';
-        mgrRenderList();
-    }
-
-    function mgrGetVisibleItems() {
-        const isDeletedTab = (mgrCurrentTab === 'deleted');
-        const rawQuery = document.getElementById('mgrSearchInput').value.trim();
-        const matchMode = document.getElementById('mgrSearchMode').value;
-        const qLower = rawQuery.toLowerCase();
-
-        const filtered = mgrItems.filter(item => {
-            if (item.deleted !== isDeletedTab) return false;
-            if (!rawQuery) return true;
-            const fullLower = item.fullData.toLowerCase();
-            if (fullLower.includes(qLower)) return true;
-            if (matchMode === 'smart') {
-                const upLower = extractUserPass(item.fullData).toLowerCase();
-                if (isFuzzyMatch(upLower, qLower)) return true;
-            }
-            return false;
-        });
-
-        if (rawQuery) {
-            filtered.sort((a, b) => {
-                const score = (it) => {
-                    const u = it.user.toLowerCase();
-                    if (u.startsWith(qLower)) return 0;
-                    if (u.includes(qLower)) return 1;
-                    if (extractUserPass(it.fullData).toLowerCase().includes(qLower)) return 2;
-                    return 3;
-                };
-                return score(a) - score(b);
-            });
-        }
-
-        return filtered;
-    }
-
-    function mgrRenderList() {
-        const rawQuery = document.getElementById('mgrSearchInput').value.trim();
-        document.getElementById('btnClearMgrSearch').style.display = rawQuery ? 'block' : 'none';
-
-        const listBox = document.getElementById('mgrListBox');
-        const bulkBar = document.getElementById('mgrBulkBar');
-        const bulkActions = document.getElementById('mgrBulkActions');
-        const visible = mgrGetVisibleItems();
-
-        const activeCount = mgrItems.filter(i => !i.deleted).length;
-        const deletedCount = mgrItems.filter(i => i.deleted).length;
-        document.getElementById('mgrTabActiveCount').textContent = activeCount;
-        document.getElementById('mgrTabDeletedCount').textContent = deletedCount;
-        document.getElementById('mgrHeaderStats').textContent = `Còn: ${activeCount} | Đã xóa: ${deletedCount}`;
-
-        if (mgrItems.length === 0) {
-            bulkBar.style.display = 'none';
-            listBox.innerHTML = '<div style="font-size: 12.5px; color: var(--text-muted); padding: 6px;">Chưa có acc nào. Hãy dán acc ở ô trên rồi bấm "📥 NẠP VÀO DANH SÁCH".</div>';
-            return;
-        }
-
-        if (visible.length === 0) {
-            bulkBar.style.display = 'none';
-            const msg = rawQuery
-                ? `Không tìm thấy acc nào khớp với "${escapeHtml(rawQuery)}" trong mục này.`
-                : (mgrCurrentTab === 'active' ? 'Tất cả acc đã bị xóa.' : 'Chưa có acc nào bị xóa.');
-            listBox.innerHTML = `<div style="font-size: 12.5px; color: var(--text-muted); padding: 6px;">${msg}</div>`;
-            return;
-        }
-
-        bulkBar.style.display = 'flex';
-        const visibleIds = new Set(visible.map(i => i.id));
-        const selectedVisibleCount = visible.filter(i => mgrSelectedIds.has(i.id)).length;
-        document.getElementById('mgrSelectAllChk').checked = (selectedVisibleCount === visible.length && visible.length > 0);
-        document.getElementById('mgrVisibleInfo').textContent = `Hiển thị ${visible.length} acc (Đã chọn: ${selectedVisibleCount})`;
-
-        if (mgrCurrentTab === 'active') {
-            bulkActions.innerHTML = `
-                <button class="btn-action btn-danger" onclick="mgrBulkDeleteOrRestore(true)">🗑 XÓA ĐÃ CHỌN (${selectedVisibleCount})</button>
-            `;
-        } else {
-            bulkActions.innerHTML = `
-                <button class="btn-action btn-copy" onclick="mgrBulkDeleteOrRestore(false)">↩ KHÔI PHỤC ĐÃ CHỌN (${selectedVisibleCount})</button>
-            `;
-        }
-
-        const maxRender = 150;
-        const slice = visible.slice(0, maxRender);
-        let html = '';
-
-        slice.forEach(item => {
-            const isSelected = mgrSelectedIds.has(item.id);
-            const userPass = extractUserPass(item.fullData);
-            const hasCookie = item.fullData.length > userPass.length + 2;
-            const cookiePart = hasCookie ? item.fullData.substring(userPass.length) : '';
-            const actionBtn = item.deleted
-                ? `<button class="btn-action btn-copy" onclick="mgrToggleSingleDelete(${item.id}, false)">↩ Khôi phục</button>`
-                : `<button class="btn-action btn-danger" onclick="mgrToggleSingleDelete(${item.id}, true)">🗑 Xóa</button>`;
-
-            html += `
-                <div class="mgr-item ${isSelected ? 'selected' : ''}">
-                    <input type="checkbox" class="mgr-checkbox" ${isSelected ? 'checked' : ''} onchange="mgrToggleItemSelect(${item.id}, this.checked)">
-                    <div class="search-item-info">
-                        <div class="search-item-top">
-                            <span class="badge ${item.deleted ? 'badge-del' : 'badge-ok'}">${item.deleted ? 'Đã xóa' : 'Còn lại'}</span>
-                            <span style="color:${item.deleted ? '#fca5a5' : '#38df8b'}; font-weight:600;">${highlightText(userPass, rawQuery)}</span>
-                        </div>
-                        ${cookiePart ? `<div class="search-cookie-preview">${highlightText(cookiePart.substring(0, 120), rawQuery)}...</div>` : ''}
-                    </div>
-                    ${actionBtn}
-                </div>
-            `;
-        });
-
-        if (visible.length > maxRender) {
-            html += `<div style="text-align:center; font-size:12px; color:var(--text-muted); padding:6px;">
-                Đang hiển thị ${maxRender}/${visible.length} acc. Hãy gõ thêm ký tự tìm kiếm để thu hẹp, hoặc dùng "Chọn tất cả" để thao tác toàn bộ ${visible.length} acc đang khớp.
-            </div>`;
-        }
-
-        listBox.innerHTML = html;
-    }
-
-    function mgrToggleItemSelect(id, checked) {
-        if (checked) mgrSelectedIds.add(id);
-        else mgrSelectedIds.delete(id);
-        mgrRenderList();
-    }
-
-    function mgrToggleSelectAllVisible(checked) {
-        const visible = mgrGetVisibleItems();
-        visible.forEach(it => {
-            if (checked) mgrSelectedIds.add(it.id);
-            else mgrSelectedIds.delete(it.id);
-        });
-        mgrRenderList();
-    }
-
-    function mgrToggleSingleDelete(id, markDeleted) {
-        const item = mgrItems.find(i => i.id === id);
-        if (!item) return;
-        item.deleted = markDeleted;
-        mgrSelectedIds.delete(id);
-        mgrRenderList();
-        mgrUpdateOutputs();
-        showToast(markDeleted ? `Đã xóa acc: ${item.user}` : `Đã khôi phục acc: ${item.user}`);
-    }
-
-    function mgrBulkDeleteOrRestore(markDeleted) {
-        const visible = mgrGetVisibleItems();
-        const targets = visible.filter(i => mgrSelectedIds.has(i.id));
-        if (targets.length === 0) {
-            alert('Bạn chưa tick chọn acc nào!');
-            return;
-        }
-        targets.forEach(it => {
-            it.deleted = markDeleted;
-            mgrSelectedIds.delete(it.id);
-        });
-        mgrRenderList();
-        mgrUpdateOutputs();
-        showToast(markDeleted ? `Đã xóa ${targets.length} acc!` : `Đã khôi phục ${targets.length} acc!`);
-    }
-
-    function mgrUpdateOutputs() {
-        const formatMode = document.getElementById('mgrFormatMode').value;
-        const activeList = mgrItems.filter(i => !i.deleted);
-        const deletedList = mgrItems.filter(i => i.deleted);
-
-        document.getElementById('mgrOutActiveCount').textContent = activeList.length;
-        document.getElementById('mgrOutDeletedCount').textContent = deletedList.length;
-
-        document.getElementById('mgrOutActive').value = activeList.map(i => formatItem(i, formatMode)).join('\n');
-        document.getElementById('mgrOutDeleted').value = deletedList.map(i => formatItem(i, formatMode)).join('\n');
-    }
-
-    // ================= TIỆN ÍCH COPY & TẢI FILE (HỖ TRỢ TỐT TRÊN ĐIỆN THOẠI) =================
-    function copyTextToClipboard(text, toastMsg) {
-        if (!text || !text.trim()) {
-            alert('Không có nội dung để sao chép!');
-            return;
-        }
+    function copyText(text, msg) {
+        if (!text) return showToast('Không có nội dung để copy!', true);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => {
-                showToast(toastMsg || 'Đã sao chép vào bộ nhớ tạm!');
-            }).catch(() => {
-                fallbackCopy(text, toastMsg);
-            });
+            navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
         } else {
-            fallbackCopy(text, toastMsg);
+            fallbackCopy(text, msg);
         }
     }
 
-    function fallbackCopy(text, toastMsg) {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.style.position = 'fixed';
-        temp.style.left = '-9999px';
-        document.body.appendChild(temp);
-        temp.focus();
-        temp.select();
+    function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
         try {
             document.execCommand('copy');
-            showToast(toastMsg || 'Đã sao chép vào bộ nhớ tạm!');
-        } catch (err) {
-            alert('Trình duyệt chặn tự động copy, vui lòng chọn thủ công.');
+            showToast(msg);
+        } catch {
+            showToast('Trình duyệt chặn tự động copy!', true);
         }
-        document.body.removeChild(temp);
+        document.body.removeChild(ta);
     }
 
-    function copyBox(id) {
-        const el = document.getElementById(id);
-        if (!el.value.trim()) {
-            alert('Khung này không có tài khoản nào!');
-            return;
-        }
-        copyTextToClipboard(el.value, 'Đã sao chép vào bộ nhớ tạm!');
-    }
-
-    function downloadStringAsTxt(content, suffix = '') {
-        if (!content || !content.trim()) {
-            alert('Không có dữ liệu để tải về!');
-            return;
-        }
-        let baseName = document.getElementById('customFileName').value.trim() || 'acc_loc';
-        baseName = baseName.replace(/\.txt$/i, '');
-        const fullFileName = `${baseName}${suffix}.txt`;
-
+    function downloadTxt(content, filename) {
         const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = fullFileName;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-
-        showToast(`Đã tải: ${fullFileName}`);
+        showToast(`Đã tải: ${filename}`);
     }
 
-    function downloadBox(id, suffix = '') {
-        const el = document.getElementById(id);
-        downloadStringAsTxt(el.value.trim(), suffix);
+    let toastTimer = null;
+    function showToast(msg, isWarn = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'show' + (isWarn ? ' warn' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = ''; }, 1800);
     }
 
-    function showToast(msg) {
-        const toast = document.getElementById('toast');
-        toast.textContent = msg;
-        toast.className = 'show';
-        setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 1600);
-    }
-
-    // Khởi tạo trạng thái ban đầu
+    // ===== INIT =====
+    setupDrop('dropA', 'fileA', 'A');
+    setupDrop('dropB', 'fileB', 'B');
     buildChunks();
-    mgrUpdateOutputs();
 </script>
 </body>
 </html>
